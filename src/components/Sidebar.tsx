@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { KindTile } from './KindTile'
+import { NavMascot } from './Mascot'
 import { useRef, useState } from 'react'
-import { Archive, BellOff, BookOpen, BellRing, Download, Hash, Inbox, Monitor, Moon, Plus, Sun, Trash2, Upload, X, type LucideIcon } from 'lucide-react'
+import { BellOff, BellRing, Download, Hash, Monitor, Moon, Plus, Sun, Upload, X, type LucideIcon } from 'lucide-react'
 import { useColorScheme, type SchemePref } from '../lib/colorScheme'
 import type { ItemKind, View } from '../types'
 import { FILTER_ORDER, KIND_META } from '../lib/kinds'
@@ -67,19 +68,6 @@ function NavButton({
         <span className={`tabular text-[12px] ${active ? 'text-accent-fg' : 'text-mute'}`}>{count}</span>
       )}
     </button>
-  )
-}
-
-/** Small mascot drawn for a main menu entry. */
-function NavMascot({ name, active }: { name: string; active: boolean }) {
-  return (
-    <img
-      src={`/mascot/nav/${name}.webp`}
-      alt=""
-      width={28}
-      height={28}
-      className={`-my-1 size-7 shrink-0 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 ${active ? 'scale-110' : ''}`}
-    />
   )
 }
 
@@ -253,7 +241,7 @@ export function Sidebar(p: Props) {
 
         <nav className="mt-6 space-y-0.5" aria-label="หลัก">
           <NavButton active={is('home')} visual={<NavMascot name="home" active={is('home')} />} label="หน้าแรก" onClick={() => go({ name: 'home' })} />
-          <NavButton active={is('inbox')} icon={Inbox} label="กล่องรับ" count={p.inboxCount} onClick={() => go({ name: 'inbox' })} />
+          <NavButton active={is('inbox')} visual={<NavMascot name="inbox" active={is('inbox')} />} label="กล่องรับ" count={p.inboxCount} onClick={() => go({ name: 'inbox' })} />
           <NavButton
             active={is('boards')}
             visual={<NavMascot name="boards" active={is('boards')} />}
@@ -263,13 +251,13 @@ export function Sidebar(p: Props) {
           />
           <NavButton
             active={is('archive')}
-            icon={Archive}
+            visual={<NavMascot name="archive" active={is('archive')} />}
             label="คลังเก็บ"
             count={p.archivedCount}
             onClick={() => go({ name: 'archive' })}
           />
-          <NavButton active={is('trash')} icon={Trash2} label="ถังขยะ" count={p.trashedCount} onClick={() => go({ name: 'trash' })} />
-          <NavButton active={is('docs')} icon={BookOpen} label="คู่มือ" onClick={() => go({ name: 'docs' })} />
+          <NavButton active={is('trash')} visual={<NavMascot name="trash" active={is('trash')} />} label="ถังขยะ" count={p.trashedCount} onClick={() => go({ name: 'trash' })} />
+          <NavButton active={is('docs')} visual={<NavMascot name="docs" active={is('docs')} />} label="คู่มือ" onClick={() => go({ name: 'docs' })} />
         </nav>
 
         <div className="mt-7 px-3 text-[12px] font-semibold text-mute">ตัวกรอง</div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Cloud, CloudOff, LoaderCircle, LogOut, RefreshCw } from 'lucide-react'
+import { NavMascot } from './Mascot'
+import { CloudOff, LoaderCircle, LogOut, RefreshCw } from 'lucide-react'
 import { useAccount } from '../sync/account'
 
 const field =
@@ -29,9 +30,9 @@ function SignIn() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface/60"
+        className="group flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-ink-2 transition hover:bg-surface/60"
       >
-        <Cloud className="size-[18px]" strokeWidth={1.8} />
+        <NavMascot name="sync" />
         <span className="flex-1 text-left">ซิงก์ข้ามเครื่อง</span>
       </button>
     )
@@ -113,9 +114,11 @@ export function AccountPanel() {
   return (
     <div className="flex items-center gap-3 rounded-[10px] px-3 py-2">
       {account.status === 'offline' ? (
-        <CloudOff className="size-[18px] shrink-0 text-mute" strokeWidth={1.8} />
+        <span className="flex size-7 shrink-0 items-center justify-center">
+          <CloudOff className="size-[18px] text-mute" strokeWidth={1.8} />
+        </span>
       ) : (
-        <Cloud className="size-[18px] shrink-0 text-accent-fg" strokeWidth={1.8} />
+        <NavMascot name="sync" />
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13px] font-medium text-ink-2" title={account.user.email}>

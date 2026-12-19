@@ -13,3 +13,16 @@ export function Mascot({ pose, size = 120, className = '' }: { pose: Pose; size?
     />
   )
 }
+
+/** Small mascot drawn for a sidebar menu entry. */
+export function NavMascot({ name, active }: { name: 'home' | 'inbox' | 'boards' | 'archive' | 'trash' | 'docs' | 'sync'; active?: boolean }) {
+  return (
+    <img
+      src={`/mascot/nav/${name}.webp`}
+      alt=""
+      width={28}
+      height={28}
+      className={`-my-1 size-7 shrink-0 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 ${active ? 'scale-110' : ''}`}
+    />
+  )
+}
