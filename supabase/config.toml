@@ -1,0 +1,9 @@
+project_id = "keepwai"
+
+# Called by signed-in users; Supabase checks their access token.
+[functions.link-preview]
+verify_jwt = true
+
+# Called by pg_cron, which sends the shared secret from the vault instead of a user token.
+[functions.send-due-reminders]
+verify_jwt = false

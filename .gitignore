@@ -1,0 +1,18 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+# Copied from node_modules by scripts/copy-ocr.mjs
+public/ocr
+
+# Supabase secrets
+supabase/functions/.env
+supabase/secrets.local.sql
+supabase/.temp
+
+# Source art and scripts for the mascot and icons (large; not part of the app)
+art/
+*.tsbuildinfo

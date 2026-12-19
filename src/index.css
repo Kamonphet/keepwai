@@ -1,0 +1,403 @@
+@import 'tailwindcss';
+
+/* src/lib/colorScheme.ts sets data-scheme on <html>; index.html sets it before first paint. */
+@custom-variant dark (&:where([data-scheme='dark'], [data-scheme='dark'] *));
+
+@theme {
+  --font-sans: 'Inter', 'Noto Sans Thai', ui-sans-serif, system-ui, sans-serif;
+
+  /* Accent colours follow the Thai colour of the day; values live in the day blocks below. */
+  --color-accent: var(--day-500);
+  --color-accent-hover: var(--day-hover);
+  --color-accent-fg: var(--day-fg);
+  --color-accent-deep: var(--day-deep);
+  --color-on-accent: var(--day-on);
+  --color-tint: var(--day-100);
+  --color-tint-50: var(--day-50);
+  --color-tint-200: var(--day-200);
+  --color-tint-300: var(--day-300);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  /* Cards, inputs and panels; glass edges; fills that stay dark in both schemes. */
+  --color-surface: var(--surface);
+  --color-edge: var(--edge);
+  --color-night: #1e1b2e;
+
+  --radius-card: 14px;
+
+  --shadow-card: 0 1px 2px rgb(30 27 46 / 0.04), 0 8px 24px -12px var(--shadow-tint-1);
+  --shadow-lift: 0 2px 4px rgb(30 27 46 / 0.05), 0 18px 40px -16px var(--shadow-tint-2);
+  --shadow-float: 0 4px 10px rgb(30 27 46 / 0.06), 0 24px 60px -20px var(--shadow-tint-3);
+
+  --animate-rise: rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pop: pop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(4px);
+    }
+  }
+}
+
+/*
+ * Thai colours of the day. src/lib/dayTheme.ts sets data-day (0 = Sunday)
+ * on <html>; Saturday's violet is the default before that runs.
+ *   500   fills (buttons, checked boxes, progress)   on     text on a 500 fill
+ *   hover fill on hover                               fg     accent text and icons on white
+ *   deep  dark text and shadow tint                   50–300 tints for washes and rings
+ */
+:root {
+  /* Derived from the day colours; custom properties resolve per element, so these follow data-day. */
+  --day-ring: color-mix(in srgb, var(--day-500) 12%, transparent);
+  --day-shadow: color-mix(in srgb, var(--day-deep) 25%, transparent);
+  --day-glow: color-mix(in srgb, var(--day-500) 65%, transparent);
+  --day-mark: var(--day-100);
+  --day-bright: color-mix(in srgb, var(--day-500) 45%, white);
+  --shadow-tint-1: color-mix(in srgb, var(--day-deep) 14%, transparent);
+  --shadow-tint-2: color-mix(in srgb, var(--day-deep) 28%, transparent);
+  --shadow-tint-3: color-mix(in srgb, var(--day-deep) 35%, transparent);
+
+  --ink: #1e1b2e;
+  --ink-2: #4a4560;
+  --mute: #6b6482;
+  --line: #ebe7f5;
+  --surface: #fff;
+  --edge: #fff;
+  --page: #fff;
+  --kind-fg: 100%;
+  --kind-bg: 11%;
+  --pastel-1: 95%;
+  --pastel-2: 89%;
+  --pastel-icon: 78%;
+  --pastel-text: 35%;
+}
+:root,
+:root[data-day='6'] {
+  --day-500: #7c3aed; --day-hover: #6d28d9; --day-fg: #7c3aed; --day-deep: #5b21b6; --day-on: #fff;
+  --day-50: #f7f5ff; --day-100: #ede9fe; --day-200: #ddd6fe; --day-300: #c4b5fd;
+}
+:root[data-day='0'] {
+  --day-500: #dc2626; --day-hover: #b91c1c; --day-fg: #dc2626; --day-deep: #991b1b; --day-on: #fff;
+  --day-50: #fff5f5; --day-100: #fee2e2; --day-200: #fecaca; --day-300: #fca5a5;
+}
+:root[data-day='1'] {
+  --day-500: #eab308; --day-hover: #facc15; --day-fg: #a16207; --day-deep: #854d0e; --day-on: #422006;
+  --day-50: #fefce8; --day-100: #fef9c3; --day-200: #fef08a; --day-300: #fde047;
+  --day-mark: #422006;
+}
+:root[data-day='2'] {
+  --day-500: #db2777; --day-hover: #be185d; --day-fg: #be185d; --day-deep: #9d174d; --day-on: #fff;
+  --day-50: #fdf2f8; --day-100: #fce7f3; --day-200: #fbcfe8; --day-300: #f9a8d4;
+}
+:root[data-day='3'] {
+  --day-500: #15803d; --day-hover: #166534; --day-fg: #15803d; --day-deep: #14532d; --day-on: #fff;
+  --day-50: #f0fdf4; --day-100: #dcfce7; --day-200: #bbf7d0; --day-300: #86efac;
+}
+:root[data-day='4'] {
+  --day-500: #c2410c; --day-hover: #9a3412; --day-fg: #c2410c; --day-deep: #7c2d12; --day-on: #fff;
+  --day-50: #fff7ed; --day-100: #ffedd5; --day-200: #fed7aa; --day-300: #fdba74;
+}
+:root[data-day='5'] {
+  --day-500: #0277b6; --day-hover: #075985; --day-fg: #0369a1; --day-deep: #0c4a6e; --day-on: #fff;
+  --day-50: #f0f9ff; --day-100: #e0f2fe; --day-200: #bae6fd; --day-300: #7dd3fc;
+}
+
+/*
+ * Dark scheme. The day colour keeps its 500 fill; tints, accent text and shadows are
+ * re-derived from it so every day stays readable on the dark surfaces.
+ * The doubled attribute outranks the single [data-day] blocks above.
+ */
+:root[data-scheme='dark'][data-scheme='dark'] {
+  --ink: #ecebf3;
+  --ink-2: #c3bfd3;
+  --mute: #9993ad;
+  --line: #302c3f;
+  --surface: #1b1925;
+  --edge: rgb(255 255 255 / 0.07);
+  --page: #121019;
+  --kind-fg: 52%;
+  --kind-bg: 20%;
+  --pastel-1: 19%;
+  --pastel-2: 25%;
+  --pastel-icon: 42%;
+  --pastel-text: 80%;
+
+  --day-fg: color-mix(in srgb, var(--day-500) 62%, white);
+  --day-deep: color-mix(in srgb, var(--day-500) 40%, white);
+  --day-50: color-mix(in srgb, var(--day-500) 7%, var(--surface));
+  --day-100: color-mix(in srgb, var(--day-500) 15%, var(--surface));
+  --day-200: color-mix(in srgb, var(--day-500) 26%, var(--surface));
+  --day-300: color-mix(in srgb, var(--day-500) 40%, var(--surface));
+  --day-ring: color-mix(in srgb, var(--day-500) 28%, transparent);
+  --day-shadow: rgb(0 0 0 / 0.5);
+  --day-mark: color-mix(in srgb, var(--day-500) 18%, white);
+  --shadow-tint-1: rgb(0 0 0 / 0.45);
+  --shadow-tint-2: rgb(0 0 0 / 0.6);
+  --shadow-tint-3: rgb(0 0 0 / 0.7);
+}
+/* Monday's yellow keeps dark text on its fill. */
+:root[data-scheme='dark'][data-day='1'] {
+  --day-mark: #422006;
+}
+
+/* Status colours from Tailwind's palette, toned for the dark surfaces. */
+[data-scheme='dark'] {
+  .bg-rose-50,
+  .hover\:bg-rose-50:hover {
+    background-color: rgb(244 63 94 / 0.14);
+  }
+  .bg-amber-50 {
+    background-color: rgb(245 158 11 / 0.14);
+  }
+  .text-rose-700,
+  .text-rose-600,
+  .hover\:text-rose-600:hover {
+    color: #fda4af;
+  }
+  .text-amber-700 {
+    color: #fcd34d;
+  }
+  .ring-rose-300,
+  .ring-rose-200 {
+    --tw-ring-color: rgb(244 63 94 / 0.45);
+  }
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--page);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    min-height: 100dvh;
+    /* A faint wash in the colour of the day at the top so the glass layers have something to refract. */
+    background:
+      radial-gradient(1200px 520px at 12% -8%, color-mix(in srgb, var(--day-100) 90%, transparent), transparent 70%),
+      radial-gradient(900px 420px at 95% -10%, color-mix(in srgb, var(--day-200) 55%, transparent), transparent 70%),
+      var(--page);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--day-500) 20%, transparent);
+    color: var(--day-deep);
+  }
+  :focus-visible {
+    outline: 2px solid var(--day-fg);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  input,
+  textarea {
+    caret-color: var(--day-fg);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--day-500) 28%, transparent) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--day-500) 25%, transparent);
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .glass {
+    background: color-mix(in srgb, var(--surface) 62%, transparent);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid color-mix(in srgb, var(--edge) 70%, transparent);
+  }
+  .glass-tint {
+    background: color-mix(in srgb, var(--day-50) 72%, transparent);
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+  }
+  /* Column count follows the space the grid actually has, not the viewport. */
+  .masonry {
+    column-gap: 1.25rem;
+    columns: 290px 4;
+  }
+  .masonry > * {
+    break-inside: avoid;
+    margin-bottom: 1.25rem;
+  }
+}
+
+/* Motion ---------------------------------------------------------------- */
+
+/* Cards in a grid rise one after another. */
+.masonry > *,
+.stagger > * {
+  animation: rise 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.masonry > :nth-child(2), .stagger > :nth-child(2) { animation-delay: 50ms; }
+.masonry > :nth-child(3), .stagger > :nth-child(3) { animation-delay: 100ms; }
+.masonry > :nth-child(4), .stagger > :nth-child(4) { animation-delay: 150ms; }
+.masonry > :nth-child(5), .stagger > :nth-child(5) { animation-delay: 200ms; }
+.masonry > :nth-child(6), .stagger > :nth-child(6) { animation-delay: 250ms; }
+.masonry > :nth-child(7), .stagger > :nth-child(7) { animation-delay: 300ms; }
+.masonry > :nth-child(n + 8), .stagger > :nth-child(n + 8) { animation-delay: 340ms; }
+
+/* Dialogs fade and settle in, and out. */
+dialog.sheet {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition:
+    opacity 220ms ease,
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+dialog.sheet[open] {
+  opacity: 1;
+  transform: none;
+}
+dialog.sheet::backdrop {
+  opacity: 0;
+  transition:
+    opacity 220ms ease,
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog.sheet[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  dialog.sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Toast: slides up, counts down, slides away. */
+.toast {
+  animation: toast-in 380ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.toast[data-leaving] {
+  animation: toast-out 200ms ease-in both;
+}
+.toast-bar {
+  animation: toast-bar linear both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+@keyframes toast-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Small feedback: a checked box and a pinned item spring. */
+@keyframes spring {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.spring {
+  animation: spring 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+button:not(:disabled):active {
+  transition-duration: 80ms;
+}
+
+/* The mascot floats gently on empty pages. */
+@keyframes bob {
+  50% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+}
+.animate-bob {
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+/* Changing page cross-fades with a slight lift. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+::view-transition-old(root) {
+  animation: page-out 140ms ease both;
+}
+::view-transition-new(root) {
+  animation: page-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+
+/* Mascot that pops up when every task in a board is ticked. */
+@keyframes celebrate-in {
+  0% { opacity: 0; transform: translateY(40px) scale(0.6) rotate(-8deg); }
+  60% { opacity: 1; transform: translateY(-8px) scale(1.06) rotate(3deg); }
+  100% { transform: none; }
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+}
+@keyframes celebrate-out {
+  to { opacity: 0; transform: translateY(24px) scale(0.85); }
+}
+.celebrate-mascot { animation: celebrate-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: 50% 100%; }
+.celebrate-bubble { animation: bubble-in 280ms ease-out 220ms both; transform-origin: 100% 100%; }
+.celebrate[data-leaving] { animation: celebrate-out 240ms ease-in forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
