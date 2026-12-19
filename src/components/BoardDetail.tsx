@@ -8,6 +8,7 @@ import { AddTaskInline, CheckRow, ProgressBar, SortableChecklist, sortTasks } fr
 import { ItemCard } from './ItemCard'
 import { Menu, type MenuAction } from './Menu'
 import { Empty } from './Empty'
+import { PageHeader } from './PageHeader'
 import { byPinThenNew } from '../lib/tags'
 
 const TABS: (ItemKind | 'all')[] = ['all', 'image', 'video', 'link', 'file', 'note']
@@ -44,16 +45,21 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
             { label: 'ลบถาวร', icon: XCircle, onSelect: () => (deleteBoardForever(board.id), onBack()), danger: true },
           ]
 
+  // The stage shows the board's first picture.
+  const cover = items.find((i) => (i.kind === 'image' || i.kind === 'video') && i.src)?.src ?? items.find((i) => i.preview?.image)?.preview?.image
+
   return (
     <div className="animate-rise">
-      <button onClick={onBack} className="-ml-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13.5px] font-medium text-mute hover:bg-tint-50 hover:text-ink">
-        <ArrowLeft className="size-4" />
-        กลับ
-      </button>
-
-      <header className="mt-3 flex items-start gap-3">
-        <span className="mt-2 size-3 shrink-0 rounded-full" style={{ background: `hsl(${board.hue} 65% 62%)` }} />
-        <div className="min-w-0 flex-1">
+      <PageHeader
+        cover={cover}
+        above={
+          <button onClick={onBack} className="-ml-2 mb-1 flex w-fit items-center gap-1.5 rounded-lg px-2 py-1 text-[13.5px] font-medium text-mute hover:bg-surface/70 hover:text-ink">
+            <ArrowLeft className="size-4" />
+            กลับ
+          </button>
+        }
+        heading={
+          <div className="min-w-0">
           <input
             key={board.id + board.title}
             defaultValue={board.title}
@@ -64,7 +70,7 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
             }}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             aria-label="ชื่อบอร์ด"
-            className="w-full rounded-lg bg-transparent text-[28px] font-semibold leading-[1.3] tracking-[-0.025em] text-ink outline-none hover:bg-tint-50/60 focus:bg-surface focus:shadow-[0_0_0_3px_var(--day-ring)] sm:text-[32px]"
+            className="w-full rounded-lg bg-transparent text-[24px] font-semibold leading-[1.3] tracking-[-0.025em] text-ink outline-none hover:bg-tint-50/60 focus:bg-surface focus:shadow-[0_0_0_3px_var(--day-ring)] sm:text-[32px]"
           />
           <input
             key={board.id + (board.description ?? '')}
@@ -78,11 +84,12 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
             aria-label="คำอธิบาย"
             className="mt-0.5 w-full rounded-lg bg-transparent text-[14.5px] text-mute outline-none placeholder:text-mute/60 hover:bg-tint-50/60 focus:bg-surface"
           />
-        </div>
-        <Menu actions={actions} />
-      </header>
+          </div>
+        }
+        corner={<Menu actions={actions} />}
+      />
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
           <div className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 pb-1" role="tablist">

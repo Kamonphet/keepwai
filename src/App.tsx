@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Archive, CheckSquare, FolderKanban, Hash, Plus, SearchX, Trash2 } from 'lucide-react'
+import { Archive, CheckSquare, FolderKanban, Hash, Inbox, Plus, Search, SearchX, Trash2 } from 'lucide-react'
 import type { Board, Item, ItemKind, View } from './types'
 import { useKeepwai } from './store/KeepwaiProvider'
 import { FILTER_ORDER, KIND_META } from './lib/kinds'
@@ -27,6 +27,7 @@ import { ToastHost } from './components/ToastHost'
 import { CelebrateHost } from './components/CelebrateHost'
 import { confirmDialog } from './lib/confirm'
 import { Empty } from './components/Empty'
+import { PageHeader } from './components/PageHeader'
 import { Docs } from './components/Docs'
 
 type SortMode = 'recent' | 'name' | 'manual'
@@ -65,9 +66,9 @@ function toHash(v: View): string {
 function SectionTitle({ title, count, children }: { title: string; count?: number; children?: React.ReactNode }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-3">
-      <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
+      <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.03em] text-ink">
         {title}
-        {count !== undefined && <span className="tabular ml-2 text-[14px] font-medium text-mute">{count}</span>}
+        {count !== undefined && <span className="tabular ml-2 align-middle text-[14px] font-medium tracking-normal text-mute">{count}</span>}
       </h2>
       {children}
     </div>
@@ -321,7 +322,7 @@ export default function App() {
     const total = results.boards.length + results.items.length
     content = (
       <>
-        <SectionTitle title={`“${query.trim()}”`} count={total} />
+        <PageHeader title={`“${query.trim()}”`} count={total} icon={Search} />
         {total === 0 && <Empty title="ไม่พบรายการที่ตรงกัน" icon={SearchX} />}
         {results.boards.length > 0 && <div className="mb-2">{boardGrid(results.boards)}</div>}
         {results.items.length > 0 && itemGrid(results.items)}
@@ -348,18 +349,18 @@ export default function App() {
     const list = liveItems.filter((it) => view.kind === 'all' || it.kind === view.kind).sort(byPinThenNew)
     content = (
       <>
-        <SectionTitle title={M.label} count={list.length}>
+        <PageHeader title={M.label} count={list.length} icon={M.icon}>
           {list.length > 0 && selectButton}
-        </SectionTitle>
+        </PageHeader>
         {list.length ? itemGrid(list) : <Empty title="ยังไม่มีรายการประเภทนี้" icon={M.icon} />}
       </>
     )
   } else if (view.name === 'inbox') {
     content = (
       <>
-        <SectionTitle title="กล่องรับ" count={inboxItems.length}>
+        <PageHeader title="กล่องรับ" count={inboxItems.length} icon={Inbox}>
           {inboxItems.length > 0 && selectButton}
-        </SectionTitle>
+        </PageHeader>
         {itemGrid(inboxItems, {
           withBoard: false,
           moveTargets: active,
@@ -371,9 +372,9 @@ export default function App() {
     const list = liveItems.filter((it) => tagsOf(it).includes(view.tag)).sort(byPinThenNew)
     content = (
       <>
-        <SectionTitle title={`#${view.tag}`} count={list.length}>
+        <PageHeader title={`#${view.tag}`} count={list.length} icon={Hash}>
           {list.length > 0 && selectButton}
-        </SectionTitle>
+        </PageHeader>
         {list.length ? itemGrid(list) : <Empty title="ไม่มีรายการที่ติดแท็กนี้" icon={Hash} />}
       </>
     )
@@ -382,23 +383,23 @@ export default function App() {
   } else if (view.name === 'boards') {
     content = (
       <>
-        <SectionTitle title="บอร์ดของฉัน" count={active.length}>
-          {sortSwitch}
-        </SectionTitle>
+        <PageHeader title="บอร์ดของฉัน" count={active.length} icon={FolderKanban}>
+          {active.length > 1 && sortSwitch}
+        </PageHeader>
         {active.length ? boardGrid(sortBoards(active), undefined, true) : <Empty title="ยังไม่มีบอร์ด" icon={FolderKanban}>{newButton}</Empty>}
       </>
     )
   } else if (view.name === 'archive') {
     content = (
       <>
-        <SectionTitle title="คลังเก็บ" count={archived.length} />
+        <PageHeader title="คลังเก็บ" count={archived.length} icon={Archive} />
         {archived.length ? boardGrid(sortBoards(archived)) : <Empty title="คลังว่างอยู่" icon={Archive} />}
       </>
     )
   } else if (view.name === 'trash') {
     content = (
       <>
-        <SectionTitle title="ถังขยะ" count={trashed.length}>
+        <PageHeader title="ถังขยะ" count={trashed.length} icon={Trash2}>
           {trashed.length > 0 && (
             <button
               onClick={async () => {
@@ -415,7 +416,7 @@ export default function App() {
               ล้างถังขยะ
             </button>
           )}
-        </SectionTitle>
+        </PageHeader>
         {trashed.length ? boardGrid(sortBoards(trashed)) : <Empty title="ถังขยะว่าง" icon={Trash2} />}
       </>
     )

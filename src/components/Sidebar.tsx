@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
+import { KindTile } from './KindTile'
 import { useRef, useState } from 'react'
-import { Archive, BellOff, BookOpen, BellRing, Download, FolderKanban, Hash, Home, Inbox, Monitor, Moon, Plus, Sun, Trash2, Upload, X, type LucideIcon } from 'lucide-react'
+import { Archive, BellOff, BookOpen, BellRing, Download, Hash, Inbox, Monitor, Moon, Plus, Sun, Trash2, Upload, X, type LucideIcon } from 'lucide-react'
 import { useColorScheme, type SchemePref } from '../lib/colorScheme'
 import type { ItemKind, View } from '../types'
 import { FILTER_ORDER, KIND_META } from '../lib/kinds'
@@ -27,13 +29,16 @@ interface Props {
 function NavButton({
   active,
   icon: Icon,
+  visual,
   label,
   count,
   onClick,
   color,
 }: {
   active: boolean
-  icon: LucideIcon
+  icon?: LucideIcon
+  /** Drawn in place of the line icon. */
+  visual?: ReactNode
   label: string
   count?: number
   onClick: () => void
@@ -47,16 +52,34 @@ function NavButton({
         active ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(30_27_46/0.06),0_4px_14px_-6px_var(--day-shadow)]' : 'text-ink-2 hover:bg-surface/60'
       }`}
     >
-      <Icon
-        className="size-[18px] shrink-0"
-        strokeWidth={active ? 2.2 : 1.8}
-        style={{ color: active ? (color ?? 'var(--day-fg)') : undefined }}
-      />
+      {visual ??
+        (Icon && (
+          <span className="flex size-7 shrink-0 items-center justify-center">
+            <Icon
+              className="size-[18px]"
+              strokeWidth={active ? 2.2 : 1.8}
+              style={{ color: active ? (color ?? 'var(--day-fg)') : undefined }}
+            />
+          </span>
+        ))}
       <span className={`flex-1 text-left ${active ? 'font-semibold' : 'font-medium'}`}>{label}</span>
       {count !== undefined && (
         <span className={`tabular text-[12px] ${active ? 'text-accent-fg' : 'text-mute'}`}>{count}</span>
       )}
     </button>
+  )
+}
+
+/** Small mascot drawn for a main menu entry. */
+function NavMascot({ name, active }: { name: string; active: boolean }) {
+  return (
+    <img
+      src={`/mascot/nav/${name}.webp`}
+      alt=""
+      width={28}
+      height={28}
+      className={`-my-1 size-7 shrink-0 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 ${active ? 'scale-110' : ''}`}
+    />
   )
 }
 
@@ -229,11 +252,11 @@ export function Sidebar(p: Props) {
         </button>
 
         <nav className="mt-6 space-y-0.5" aria-label="หลัก">
-          <NavButton active={is('home')} icon={Home} label="หน้าแรก" onClick={() => go({ name: 'home' })} />
+          <NavButton active={is('home')} visual={<NavMascot name="home" active={is('home')} />} label="หน้าแรก" onClick={() => go({ name: 'home' })} />
           <NavButton active={is('inbox')} icon={Inbox} label="กล่องรับ" count={p.inboxCount} onClick={() => go({ name: 'inbox' })} />
           <NavButton
             active={is('boards')}
-            icon={FolderKanban}
+            visual={<NavMascot name="boards" active={is('boards')} />}
             label="บอร์ดของฉัน"
             count={p.boardCount}
             onClick={() => go({ name: 'boards' })}
@@ -257,10 +280,9 @@ export function Sidebar(p: Props) {
               <NavButton
                 key={k}
                 active={is('filter', k)}
-                icon={m.icon}
+                visual={<KindTile kind={k} active={is('filter', k)} />}
                 label={m.label}
                 count={p.kindCounts[k]}
-                color={m.fg}
                 onClick={() => go({ name: 'filter', kind: k })}
               />
             )

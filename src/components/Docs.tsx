@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Mascot } from './Mascot'
+import { PageHeader } from './PageHeader'
 
 interface Section {
   id: string
@@ -177,55 +178,80 @@ function Figure({ name, alt }: { name: string; alt: string }) {
 
 export function Docs() {
   const [current, setCurrent] = useState(SECTIONS[0].id)
+  /** Section chosen from the chips; kept while the page scrolls there. */
+  const target = useRef<string | null>(null)
 
   useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-        if (top) setCurrent(top.target.id.replace('docs-', ''))
-      },
-      { rootMargin: '-10% 0px -70% 0px' },
-    )
-    SECTIONS.forEach((s) => {
-      const el = document.getElementById(`docs-${s.id}`)
-      if (el) obs.observe(el)
-    })
-    return () => obs.disconnect()
+    // The current section is the last one whose heading has passed under the chip row.
+    const update = () => {
+      let id = SECTIONS[0].id
+      for (const sec of SECTIONS) {
+        const el = document.getElementById(`docs-${sec.id}`)
+        if (el && el.getBoundingClientRect().top <= 160) id = sec.id
+      }
+      // At the bottom of the page the last sections cannot reach the top, so the jump target wins.
+      if (target.current && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) id = target.current
+      setCurrent(id)
+    }
+    const stop = () => (target.current = null)
+    update()
+    addEventListener('wheel', stop, { passive: true })
+    addEventListener('touchstart', stop, { passive: true })
+    addEventListener('scroll', update, { passive: true })
+    return () => {
+      removeEventListener('scroll', update)
+      removeEventListener('wheel', stop)
+      removeEventListener('touchstart', stop)
+    }
   }, [])
 
   // Not an anchor link: the address bar holds the page route (#/docs).
-  const jump = (id: string) => document.getElementById(`docs-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const jump = (id: string) => {
+    target.current = id
+    setCurrent(id)
+    document.getElementById(`docs-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <div className="animate-rise">
-      <header className="mb-8 flex items-center gap-4">
-        <Mascot pose="hello" size={88} className="animate-bob" />
-        <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-ink">คู่มือใช้งาน</h1>
-      </header>
+      <PageHeader
+        title="คู่มือใช้งาน"
+        figure={
+          <Mascot
+            pose="hello"
+            size={200}
+            className="animate-bob mx-auto -mb-6 size-[120px] translate-x-[8%] drop-shadow-[0_12px_18px_color-mix(in_srgb,var(--day-deep)_28%,transparent)] sm:size-[170px]"
+          />
+        }
+      />
 
-      <div className="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)]">
-        <nav aria-label="หัวข้อคู่มือ" className="hidden lg:block">
-          <ol className="sticky top-6 space-y-0.5">
-            {SECTIONS.map((s, i) => (
-              <li key={s.id}>
-                <button
-                  onClick={() => jump(s.id)}
-                  aria-current={current === s.id ? 'true' : undefined}
-                  className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] transition ${
-                    current === s.id ? 'bg-accent/10 font-semibold text-accent-fg' : 'text-ink-2 hover:bg-surface/70'
-                  }`}
-                >
-                  <span className="tabular w-4 text-[12px] opacity-60">{i + 1}</span>
-                  {s.title}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+      {/* Section chips: one row under the top bar, so the page has no second sidebar. */}
+      <nav aria-label="หัวข้อคู่มือ" className="glass sticky top-[66px] z-10 -mx-1 mb-8 rounded-[14px] px-1.5 py-1.5 shadow-card">
+        <ol className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+          {SECTIONS.map((s, i) => (
+            <li key={s.id} className="shrink-0">
+              <button
+                ref={(el) => {
+                  if (el && current === s.id) el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+                }}
+                onClick={() => jump(s.id)}
+                aria-current={current === s.id ? 'true' : undefined}
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[13px] transition ${
+                  current === s.id ? 'bg-accent font-semibold text-on-accent' : 'text-ink-2 hover:bg-surface/80'
+                }`}
+              >
+                <span className="tabular text-[11.5px] opacity-70">{i + 1}</span>
+                {s.title}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
+      <div>
         <div className="space-y-14">
           {SECTIONS.map((s, i) => (
-            <section key={s.id} id={`docs-${s.id}`} className="scroll-mt-6">
+            <section key={s.id} id={`docs-${s.id}`} className="scroll-mt-[136px]">
               <h2 className="flex items-center gap-3 text-[20px] font-semibold tracking-[-0.02em] text-ink">
                 <span className="tabular grid size-8 place-items-center rounded-full bg-accent text-[14px] text-on-accent">{i + 1}</span>
                 {s.title}
