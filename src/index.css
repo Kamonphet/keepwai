@@ -237,6 +237,12 @@
     backdrop-filter: blur(20px) saturate(170%);
     -webkit-backdrop-filter: blur(20px) saturate(170%);
   }
+  /* The phone menu sheet sits over busy content, so it needs to be nearly solid. */
+  @media (max-width: 1023.98px) {
+    aside.glass-tint {
+      background: color-mix(in srgb, var(--day-50) 55%, var(--color-surface));
+    }
+  }
   /* Column count follows the space the grid actually has, not the viewport. */
   .masonry {
     column-gap: 1.25rem;

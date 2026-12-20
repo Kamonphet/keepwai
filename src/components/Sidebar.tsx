@@ -201,6 +201,29 @@ export function Sidebar(p: Props) {
   const is = (name: View['name'], kind?: string) =>
     p.view.name === name && (kind === undefined || (p.view.name === 'filter' && p.view.kind === kind))
 
+  // On phones the menu is a sheet: drag it down from its top to close.
+  const sheet = useRef<HTMLElement>(null)
+  const drag = useRef<{ y: number; dy: number } | null>(null)
+  const onTouchStart = (e: React.TouchEvent) => {
+    if (!p.open || (sheet.current?.scrollTop ?? 0) > 0) return
+    drag.current = { y: e.touches[0].clientY, dy: 0 }
+  }
+  const onTouchMove = (e: React.TouchEvent) => {
+    const d = drag.current
+    if (!d || !sheet.current) return
+    d.dy = Math.max(0, e.touches[0].clientY - d.y)
+    sheet.current.style.transition = 'none'
+    sheet.current.style.transform = `translateY(${d.dy}px)`
+  }
+  const onTouchEnd = () => {
+    const d = drag.current
+    drag.current = null
+    if (!d || !sheet.current) return
+    sheet.current.style.transition = ''
+    sheet.current.style.transform = ''
+    if (d.dy > 90) p.onClose()
+  }
+
   const go = (v: View) => {
     p.onNavigate(v)
     p.onClose()
@@ -215,11 +238,16 @@ export function Sidebar(p: Props) {
         }`}
       />
       <aside
-        className={`[view-transition-name:sidebar] glass-tint fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col overflow-y-auto border-r border-edge/80 px-4 pb-5 pt-5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${
-          p.open ? 'translate-x-0 shadow-float' : '-translate-x-full'
+        ref={sheet}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        className={`[view-transition-name:sidebar] glass-tint fixed inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col overflow-y-auto overscroll-contain rounded-t-[24px] border-t border-edge/80 px-4 pb-[max(env(safe-area-inset-bottom),20px)] pt-2 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:sticky lg:inset-auto lg:top-0 lg:h-dvh lg:max-h-none lg:w-[264px] lg:shrink-0 lg:translate-y-0 lg:rounded-none lg:border-r lg:border-t-0 lg:pb-5 lg:pt-5 ${
+          p.open ? 'translate-y-0 shadow-float' : 'translate-y-full'
         }`}
       >
-        <div className="flex items-center justify-between px-1">
+        <div aria-hidden className="mx-auto mb-3 h-1.5 w-10 shrink-0 rounded-full bg-line lg:hidden" />
+        <div className="hidden items-center justify-between px-1 lg:flex">
           <button onClick={() => go({ name: 'home' })} aria-label="Keepwai หน้าแรก">
             <Logo />
           </button>
@@ -233,13 +261,14 @@ export function Sidebar(p: Props) {
             p.onNewBoard()
             p.onClose()
           }}
-          className="mt-6 flex items-center justify-center gap-2 rounded-[12px] bg-accent px-4 py-2.5 text-[14px] font-semibold text-on-accent shadow-[0_8px_20px_-8px_var(--day-glow)] transition hover:bg-accent-hover active:scale-[0.98]"
+          className="mt-6 hidden items-center justify-center gap-2 rounded-[12px] bg-accent lg:flex px-4 py-2.5 text-[14px] font-semibold text-on-accent shadow-[0_8px_20px_-8px_var(--day-glow)] transition hover:bg-accent-hover active:scale-[0.98]"
         >
           <Plus className="size-[18px]" strokeWidth={2.4} />
           บอร์ดใหม่
         </button>
 
-        <nav className="mt-6 space-y-0.5" aria-label="หลัก">
+        <nav className="space-y-0.5 lg:mt-6" aria-label="หลัก">
+          <div className="hidden space-y-0.5 lg:block">
           <NavButton active={is('home')} visual={<NavMascot name="home" active={is('home')} />} label="หน้าแรก" onClick={() => go({ name: 'home' })} />
           <NavButton active={is('inbox')} visual={<NavMascot name="inbox" active={is('inbox')} />} label="กล่องรับ" count={p.inboxCount} onClick={() => go({ name: 'inbox' })} />
           <NavButton
@@ -249,6 +278,7 @@ export function Sidebar(p: Props) {
             count={p.boardCount}
             onClick={() => go({ name: 'boards' })}
           />
+          </div>
           <NavButton
             active={is('archive')}
             visual={<NavMascot name="archive" active={is('archive')} />}
@@ -261,7 +291,7 @@ export function Sidebar(p: Props) {
         </nav>
 
         <div className="mt-7 px-3 text-[12px] font-semibold text-mute">ตัวกรอง</div>
-        <nav className="mt-2 space-y-0.5" aria-label="ประเภท">
+        <nav className="mt-2 grid grid-cols-2 gap-0.5 lg:block lg:space-y-0.5" aria-label="ประเภท">
           {FILTER_ORDER.map((k) => {
             const m = KIND_META[k]
             return (
