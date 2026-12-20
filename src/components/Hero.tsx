@@ -66,7 +66,7 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
   const usedPct = storage?.quota ? Math.min(100, (storage.used / storage.quota) * 100) : 0
 
   return (
-    <section className="relative mt-8 rounded-[24px] md:mt-12">
+    <section className="relative mt-3 rounded-[24px] md:mt-12">
       {/* Layer 1: the card, clipped to its rounded shape, with a day-coloured stage on the right. */}
       <div
         aria-hidden
@@ -76,10 +76,19 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
           className="absolute -bottom-40 left-1/4 size-[420px] rounded-full opacity-70 blur-3xl"
           style={{ background: 'radial-gradient(circle, var(--day-100) 0%, transparent 70%)' }}
         />
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute bottom-0 right-0 h-[64%] w-[176px] md:hidden">
+          <defs>
+            <linearGradient id="hero-hill" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" style={{ stopColor: 'color-mix(in srgb, var(--day-200) 85%, var(--color-surface))' }} />
+              <stop offset="1" style={{ stopColor: 'color-mix(in srgb, var(--day-300) 90%, var(--day-500))' }} />
+            </linearGradient>
+          </defs>
+          <path d="M0,100 C4,58 26,16 64,6 C80,2 92,3 100,6 L100,100 Z" fill="url(#hero-hill)" />
+        </svg>
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="absolute inset-y-0 right-0 h-full w-[118px] md:w-[360px] lg:w-[380px] 2xl:w-[520px]"
+          className="absolute inset-y-0 right-0 hidden h-full md:block md:w-[360px] lg:w-[380px] 2xl:w-[520px]"
         >
           <defs>
             <linearGradient id="hero-stage" x1="0" y1="0" x2="0.4" y2="1">
@@ -92,13 +101,13 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
       </div>
 
       {/* Layer 2: the mascot. On wider screens it is cut only by the card's bottom edge, so it rises out of the top. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 md:[clip-path:inset(-240px_-240px_0_-240px)]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 [clip-path:inset(-240px_-240px_0_-240px)]">
         <span className="animate-bob absolute -right-1 -top-9 hidden size-[18px] md:block rotate-12 rounded-[5px] bg-[var(--day-300)] shadow-sm [animation-delay:-1.1s] md:right-[310px] md:top-8 2xl:right-[450px]" />
         <span className="animate-bob absolute right-[150px] top-[-26px] hidden size-[26px] -rotate-12 rounded-[7px] bg-surface shadow-card ring-1 ring-edge [animation-delay:-2s] md:block 2xl:right-[180px]" />
         <Mascot
           pose="hello"
           size={360}
-          className="animate-bob absolute -top-10 right-1 size-[128px] drop-shadow-[0_16px_24px_color-mix(in_srgb,var(--day-deep)_30%,transparent)] md:-top-[52px] md:right-4 md:size-[300px] lg:size-[320px] 2xl:right-12 2xl:size-[370px]"
+          className="animate-bob absolute -bottom-9 right-1 size-[156px] drop-shadow-[0_16px_24px_color-mix(in_srgb,var(--day-deep)_30%,transparent)] md:bottom-auto md:-top-[52px] md:right-4 md:size-[300px] lg:size-[320px] 2xl:right-12 2xl:size-[370px]"
         />
       </div>
 
