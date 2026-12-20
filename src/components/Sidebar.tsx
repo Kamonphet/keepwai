@@ -17,7 +17,6 @@ interface Props {
   onNavigate: (v: View) => void
   onNewBoard: () => void
   kindCounts: Record<ItemKind | 'all', number>
-  inboxCount: number
   tags: [string, number][]
   boardCount: number
   archivedCount: number
@@ -270,7 +269,6 @@ export function Sidebar(p: Props) {
         <nav className="space-y-0.5 lg:mt-6" aria-label="หลัก">
           <div className="hidden space-y-0.5 lg:block">
           <NavButton active={is('home')} visual={<NavMascot name="home" active={is('home')} />} label="หน้าแรก" onClick={() => go({ name: 'home' })} />
-          <NavButton active={is('inbox')} visual={<NavMascot name="inbox" active={is('inbox')} />} label="กล่องรับ" count={p.inboxCount} onClick={() => go({ name: 'inbox' })} />
           <NavButton
             active={is('boards')}
             visual={<NavMascot name="boards" active={is('boards')} />}

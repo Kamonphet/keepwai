@@ -15,6 +15,7 @@ import { disablePush, enablePush } from './lib/push'
 import { Sidebar } from './components/Sidebar'
 import { TopBar } from './components/TopBar'
 import { BottomNav } from './components/BottomNav'
+import { AddSheet } from './components/AddSheet'
 import { Hero } from './components/Hero'
 import { BoardGrid } from './components/BoardGrid'
 import { ItemViewer } from './components/ItemViewer'
@@ -103,6 +104,7 @@ export default function App() {
   const [view, setView] = useState<View>(parseHash)
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
   const [newBoardOpen, setNewBoardOpen] = useState(false)
   const [sort, setSortState] = useState<SortMode>(() => {
     const saved = localStorage.getItem(SORT_KEY)
@@ -254,6 +256,9 @@ export default function App() {
     />
   )
 
+  /** Unsorted saves show up as the first board, only while there is something in it. */
+  const withInbox = (list: Board[]) => (inbox && inboxItems.length ? [inbox, ...list] : list)
+
   const openTag = (tag: string) => navigate({ name: 'tag', tag })
 
   const itemGrid = (list: Item[], opts: { withBoard?: boolean; lead?: React.ReactNode; moveTargets?: Board[] } = {}) => (
@@ -359,7 +364,7 @@ export default function App() {
   } else if (view.name === 'inbox') {
     content = (
       <>
-        <PageHeader title="กล่องรับ" count={inboxItems.length} icon={Inbox}>
+        <PageHeader title={inbox?.title ?? 'ยังไม่จัด'} count={inboxItems.length} icon={Inbox}>
           {inboxItems.length > 0 && selectButton}
         </PageHeader>
         {itemGrid(inboxItems, {
@@ -387,7 +392,7 @@ export default function App() {
         <PageHeader title="บอร์ดของฉัน" count={active.length} icon={FolderKanban}>
           {active.length > 1 && sortSwitch}
         </PageHeader>
-        {active.length ? boardGrid(sortBoards(active), undefined, true) : <Empty title="ยังไม่มีบอร์ด" icon={FolderKanban}>{newButton}</Empty>}
+        {active.length || inboxItems.length ? boardGrid(withInbox(sortBoards(active)), undefined, true) : <Empty title="ยังไม่มีบอร์ด" icon={FolderKanban}>{newButton}</Empty>}
       </>
     )
   } else if (view.name === 'archive') {
@@ -440,7 +445,7 @@ export default function App() {
           <SectionTitle title="บอร์ด" count={active.length}>
             {sortSwitch}
           </SectionTitle>
-          {boardGrid(sortBoards(active), <AddCard boards={targets} onCreateBoard={openNew} />, true)}
+          {boardGrid(withInbox(sortBoards(active)), <AddCard boards={targets} onCreateBoard={openNew} />, true)}
         </div>
       </>
     )
@@ -453,7 +458,6 @@ export default function App() {
         onNavigate={navigate}
         onNewBoard={openNew}
         kindCounts={kindCounts}
-        inboxCount={inboxItems.length}
         tags={tags}
         boardCount={active.length}
         archivedCount={archived.length}
@@ -466,7 +470,14 @@ export default function App() {
         <TopBar query={query} onQuery={setQuery} />
         <main className="mx-auto max-w-[1680px] px-4 pb-32 pt-6 lg:pb-24 sm:px-6 lg:px-8 lg:pt-8">{content}</main>
       </div>
-      <BottomNav view={view} onNavigate={navigate} onNewBoard={openNew} onMenu={() => setMenuOpen(true)} inboxCount={inboxItems.length} />
+      <BottomNav view={view} onNavigate={navigate} onAdd={() => setAddOpen(true)} onMenu={() => setMenuOpen(true)} />
+      <AddSheet
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        boards={targets}
+        initialBoardId={view.name === 'board' ? view.boardId : view.name === 'inbox' ? INBOX_ID : undefined}
+        onCreateBoard={openNew}
+      />
       <NewBoardDialog
         open={newBoardOpen}
         onClose={() => setNewBoardOpen(false)}

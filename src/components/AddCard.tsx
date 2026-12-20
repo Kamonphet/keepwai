@@ -10,19 +10,27 @@ interface Props {
   boards: Board[]
   /** When set, everything is saved to this board and the picker is hidden. */
   boardId?: string
+  /** Board selected at first in the picker. */
+  initialBoardId?: string
   onCreateBoard: () => void
+  /** Called after something was saved. */
+  onSaved?: () => void
+  autoFocus?: boolean
 }
+
+const NEW_BOARD = '__new'
 
 const isEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
 
-export function AddCard({ boards, boardId: fixedBoardId, onCreateBoard }: Props) {
+export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreateBoard, onSaved, autoFocus }: Props) {
   const { addDrafts, notify } = useKeepwai()
   const [text, setText] = useState('')
   const [files, setFiles] = useState<Draft[]>([])
   const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
-  const [picked, setPicked] = useState<string>('')
+  const [picked, setPicked] = useState<string>(initialBoardId ?? '')
+  const root = useRef<HTMLElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
   const depth = useRef(0)
@@ -54,7 +62,8 @@ export function AddCard({ boards, boardId: fixedBoardId, onCreateBoard }: Props)
   // Paste anywhere on the page (outside other inputs) lands here.
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      if (!e.clipboardData || isEditable(e.target)) return
+      // A hidden copy (e.g. the desktop one on a phone) leaves the paste to the visible one.
+      if (!e.clipboardData || isEditable(e.target) || !root.current?.getClientRects().length) return
       const list = [...e.clipboardData.files]
       if (list.length) {
         e.preventDefault()
@@ -85,10 +94,12 @@ export function AddCard({ boards, boardId: fixedBoardId, onCreateBoard }: Props)
     setText('')
     setFiles([])
     notify({ message: `บันทึก ${created.length} รายการลง “${targetBoard?.title}” แล้ว` })
+    onSaved?.()
   }
 
   return (
     <section
+      ref={root}
       onDragEnter={(e) => {
         e.preventDefault()
         depth.current++
@@ -122,6 +133,7 @@ export function AddCard({ boards, boardId: fixedBoardId, onCreateBoard }: Props)
 
       <textarea
         ref={textarea}
+        autoFocus={autoFocus}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onPaste={(e) => {
@@ -210,7 +222,7 @@ export function AddCard({ boards, boardId: fixedBoardId, onCreateBoard }: Props)
               <span className="sr-only">บันทึกลงบอร์ด</span>
               <select
                 value={target}
-                onChange={(e) => setPicked(e.target.value)}
+                onChange={(e) => (e.target.value === NEW_BOARD ? onCreateBoard() : setPicked(e.target.value))}
                 className="h-9 w-full cursor-pointer appearance-none truncate rounded-[10px] bg-surface/80 pl-3 pr-8 text-[13px] font-medium text-ink-2 ring-1 ring-line outline-none hover:ring-accent/40 focus:ring-accent/50"
               >
                 {recent.map((b) => (
@@ -218,6 +230,7 @@ export function AddCard({ boards, boardId: fixedBoardId, onCreateBoard }: Props)
                     {b.title}
                   </option>
                 ))}
+                <option value={NEW_BOARD}>+ บอร์ดใหม่</option>
               </select>
               <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 size-4 text-mute" />
             </label>

@@ -122,7 +122,7 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
           }
         }
         // The Inbox used to be saved with an English title.
-        const inboxAt = data.boards.findIndex((b) => b.id === INBOX_ID && b.title === 'Inbox')
+        const inboxAt = data.boards.findIndex((b) => b.id === INBOX_ID && (b.title === 'Inbox' || b.title === 'กล่องรับ'))
         if (inboxAt >= 0) {
           const renamed = { ...data.boards[inboxAt], title: inboxBoard().title }
           await repo.saveBoard(renamed)

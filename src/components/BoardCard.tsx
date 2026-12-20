@@ -69,7 +69,7 @@ export function BoardCard({ board, items, onOpen, index = 0, handle }: Props) {
             {board.description && <p className="mt-0.5 line-clamp-1 hidden text-[13px] text-mute sm:block">{board.description}</p>}
           </button>
           {handle}
-          <Menu actions={actions} label={`ตัวเลือกของ ${board.title}`} />
+          {!board.system && <Menu actions={actions} label={`ตัวเลือกของ ${board.title}`} />}
         </div>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-mute sm:mt-3">

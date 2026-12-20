@@ -4,7 +4,7 @@ export const INBOX_ID = 'inbox'
 
 export const inboxBoard = (now = Date.now()): Board => ({
   id: INBOX_ID,
-  title: 'กล่องรับ',
+  title: 'ยังไม่จัด',
   hue: 262,
   status: 'active',
   createdAt: now,

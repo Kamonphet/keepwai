@@ -1,13 +1,12 @@
-import { Menu, Plus } from 'lucide-react'
+import { Menu, Plus, Search } from 'lucide-react'
 import type { View } from '../types'
 import { NavMascot } from './Mascot'
 
 interface Props {
   view: View
   onNavigate: (v: View) => void
-  onNewBoard: () => void
+  onAdd: () => void
   onMenu: () => void
-  inboxCount: number
 }
 
 function Tab({ active, label, onClick, children, badge }: { active: boolean; label: string; onClick: () => void; children: React.ReactNode; badge?: number }) {
@@ -29,7 +28,13 @@ function Tab({ active, label, onClick, children, badge }: { active: boolean; lab
 }
 
 /** Main menu on phones and tablets; the full sidebar opens from “เมนู”. */
-export function BottomNav({ view, onNavigate, onNewBoard, onMenu, inboxCount }: Props) {
+export function BottomNav({ view, onNavigate, onAdd, onMenu }: Props) {
+  const search = () => {
+    const input = document.querySelector<HTMLInputElement>('header input[aria-label="ค้นหา"]')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    input?.focus()
+  }
+
   const more = view.name === 'archive' || view.name === 'trash' || view.name === 'docs' || view.name === 'filter' || view.name === 'tag'
 
   return (
@@ -41,19 +46,21 @@ export function BottomNav({ view, onNavigate, onNewBoard, onMenu, inboxCount }: 
         <Tab active={view.name === 'home'} label="หน้าแรก" onClick={() => onNavigate({ name: 'home' })}>
           <NavMascot name="home" active={view.name === 'home'} />
         </Tab>
-        <Tab active={view.name === 'inbox'} label="กล่องรับ" onClick={() => onNavigate({ name: 'inbox' })} badge={inboxCount}>
-          <NavMascot name="inbox" active={view.name === 'inbox'} />
+        <Tab active={false} label="ค้นหา" onClick={search}>
+          <span className="flex size-7 items-center justify-center">
+            <Search className="size-[21px] text-ink-2" strokeWidth={1.9} />
+          </span>
         </Tab>
         <div className="flex justify-center pb-1">
           <button
-            onClick={onNewBoard}
-            aria-label="บอร์ดใหม่"
+            onClick={onAdd}
+            aria-label="เพิ่มการ์ด"
             className="-mt-6 flex size-[52px] items-center justify-center rounded-full bg-accent text-on-accent shadow-[0_8px_20px_-6px_var(--day-shadow)] ring-4 ring-surface transition active:scale-95"
           >
             <Plus className="size-6" strokeWidth={2.4} />
           </button>
         </div>
-        <Tab active={view.name === 'boards' || view.name === 'board'} label="บอร์ด" onClick={() => onNavigate({ name: 'boards' })}>
+        <Tab active={view.name === 'boards' || view.name === 'board' || view.name === 'inbox'} label="บอร์ด" onClick={() => onNavigate({ name: 'boards' })}>
           <NavMascot name="boards" active={view.name === 'boards' || view.name === 'board'} />
         </Tab>
         <Tab active={more} label="เมนู" onClick={onMenu}>
