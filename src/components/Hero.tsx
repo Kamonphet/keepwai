@@ -79,7 +79,7 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="absolute right-0 top-0 h-[150px] w-[150px] md:bottom-0 md:h-full md:w-[360px] lg:w-[380px] 2xl:w-[520px]"
+          className="absolute right-0 top-0 h-[150px] w-[150px] rounded-bl-[56px] md:bottom-0 md:rounded-none md:h-full md:w-[360px] lg:w-[380px] 2xl:w-[520px]"
         >
           <defs>
             <linearGradient id="hero-stage" x1="0" y1="0" x2="0.4" y2="1">
@@ -93,7 +93,7 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
 
       {/* Layer 2: the mascot. On wider screens it is cut only by the card's bottom edge, so it rises out of the top. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 md:[clip-path:inset(-240px_-240px_0_-240px)]">
-        <span className="animate-bob absolute -right-1 -top-9 size-[18px] rotate-12 rounded-[5px] bg-[var(--day-300)] shadow-sm [animation-delay:-1.1s] md:right-[310px] md:top-8 2xl:right-[450px]" />
+        <span className="animate-bob absolute -right-1 -top-9 hidden size-[18px] md:block rotate-12 rounded-[5px] bg-[var(--day-300)] shadow-sm [animation-delay:-1.1s] md:right-[310px] md:top-8 2xl:right-[450px]" />
         <span className="animate-bob absolute right-[150px] top-[-26px] hidden size-[26px] -rotate-12 rounded-[7px] bg-surface shadow-card ring-1 ring-edge [animation-delay:-2s] md:block 2xl:right-[180px]" />
         <Mascot
           pose="hello"
@@ -105,13 +105,13 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
       {/* Layer 3: the content, kept clear of the stage. */}
       <div className="relative px-5 py-6 sm:px-8 sm:py-8 md:min-h-[240px] md:pr-[330px] lg:pr-[350px] 2xl:pr-[500px]">
         <div className="flex items-end justify-between gap-6">
-          <div className="animate-rise pr-[118px] md:pr-0">
+          <div className="animate-rise min-h-[118px] pr-[118px] md:min-h-0 md:pr-0">
             <p className="text-[13.5px] font-medium text-accent-deep/80">{date}</p>
             <h1 className="mt-1 text-[32px] font-semibold leading-[1.2] tracking-[-0.03em] text-ink sm:text-[44px]">{greeting(now)}</h1>
           </div>
         </div>
 
-        <dl className="animate-rise mt-7 grid w-fit grid-cols-[auto_auto_auto] [animation-delay:90ms]">
+        <dl className="animate-rise mt-4 grid md:mt-7 w-fit grid-cols-[auto_auto_auto] [animation-delay:90ms]">
           <div className="pr-5">
             <dt className="flex items-center gap-1.5 text-[12.5px] text-mute">
               <FolderKanban className="size-3.5 text-accent-fg" />
