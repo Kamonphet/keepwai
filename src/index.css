@@ -420,3 +420,12 @@ button:not(:disabled):active {
     transition-duration: 1ms !important;
   }
 }
+
+/* iOS Safari zooms into any field under 16px when it takes focus. Unlayered so it outranks text-[..] utilities. */
+@media (max-width: 1023.98px) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
