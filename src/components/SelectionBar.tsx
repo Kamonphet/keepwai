@@ -21,7 +21,7 @@ export function SelectionBar({ ids, boards, onDone }: Props) {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 lg:pl-[264px]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-40 lg:bottom-4 flex justify-center px-3 lg:pl-[264px]">
       <div
         role="toolbar"
         aria-label="จัดการรายการที่เลือก"

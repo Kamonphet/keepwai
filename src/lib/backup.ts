@@ -1,6 +1,6 @@
 import { INBOX_ID, inboxBoard } from './tags'
 import type { Board, BoardStatus, Item, ItemKind, LinkPreview, Snapshot } from '../types'
-import { blobIdsOf, isStored, storedId } from './media'
+import { isStored, snapshotBlobIds, storedId } from './media'
 import { dateKey } from './format'
 
 const FORMAT = 1
@@ -30,7 +30,7 @@ function toDataUrl(blob: Blob): Promise<string> {
 
 export async function exportBackup(snapshot: Snapshot, getBlob: (id: string) => Promise<Blob | undefined>): Promise<Blob> {
   const blobs: Record<string, string> = {}
-  for (const id of new Set(snapshot.items.flatMap(blobIdsOf))) {
+  for (const id of snapshotBlobIds(snapshot)) {
     const blob = await getBlob(id)
     if (blob) blobs[id] = await toDataUrl(blob)
   }
@@ -71,7 +71,7 @@ function imageSrc(v: unknown, blobIds: Set<string>): string | undefined {
   return webUrl(s)
 }
 
-function cleanBoard(raw: unknown): Board | null {
+function cleanBoard(raw: unknown, blobIds: Set<string>): Board | null {
   if (!raw || typeof raw !== 'object') return null
   const r = raw as Record<string, unknown>
   const id = str(r.id, 80)
@@ -84,6 +84,7 @@ function cleanBoard(raw: unknown): Board | null {
     title,
     description: str(r.description, 300),
     hue: Math.round(num(r.hue) ?? 262) % 360,
+    cover: typeof r.cover === 'string' && isStored(r.cover) && blobIds.has(storedId(r.cover)) ? r.cover : undefined,
     status,
     createdAt: num(r.createdAt) ?? now,
     updatedAt: num(r.updatedAt) ?? now,
@@ -168,11 +169,11 @@ export async function readBackup(file: File): Promise<{ snapshot: Snapshot; blob
     }
   }
 
+  const blobIds = new Set(blobs.keys())
   const seen = new Set<string>()
-  const boards = p.boards.map(cleanBoard).filter((b): b is Board => !!b && !seen.has(b.id) && !!seen.add(b.id))
+  const boards = p.boards.map((b) => cleanBoard(b, blobIds)).filter((b): b is Board => !!b && !seen.has(b.id) && !!seen.add(b.id))
   if (!seen.has(INBOX_ID)) boards.push(inboxBoard())
   const boardIds = new Set(boards.map((b) => b.id))
-  const blobIds = new Set(blobs.keys())
   const seenItems = new Set<string>()
   const items = p.items
     .map((it) => cleanItem(it, boardIds, blobIds))

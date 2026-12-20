@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Item } from '../types'
+import type { Board, Item } from '../types'
 
 /** Item fields that point into the local blob store start with this. */
 export const STORED = 'idb:'
@@ -11,6 +11,11 @@ export const storedRef = (id: string) => STORED + id
 /** Every blob id an item depends on. */
 export function blobIdsOf(item: Item): string[] {
   return [item.src, item.fileData].filter(isStored).map(storedId)
+}
+
+/** Every blob id a snapshot depends on: card files and board covers. */
+export function snapshotBlobIds(s: { boards: Board[]; items: Item[] }): Set<string> {
+  return new Set([...s.items.flatMap(blobIdsOf), ...s.boards.map((b) => b.cover).filter(isStored).map(storedId)])
 }
 
 type BlobSource = (id: string) => Promise<Blob | undefined>

@@ -210,7 +210,7 @@ export function Sidebar(p: Props) {
     <>
       <div
         onClick={p.onClose}
-        className={`fixed inset-0 z-30 bg-night/20 backdrop-blur-[2px] transition-opacity lg:hidden ${
+        className={`fixed inset-0 z-[35] bg-night/20 backdrop-blur-[2px] transition-opacity lg:hidden ${
           p.open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />

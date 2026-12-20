@@ -9,6 +9,7 @@ import { ItemCard } from './ItemCard'
 import { Menu, type MenuAction } from './Menu'
 import { Empty } from './Empty'
 import { PageHeader } from './PageHeader'
+import { useCoverPicker } from './CoverPicker'
 import { byPinThenNew } from '../lib/tags'
 
 const TABS: (ItemKind | 'all')[] = ['all', 'image', 'video', 'link', 'file', 'note']
@@ -25,6 +26,7 @@ interface Props {
 export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection }: Props) {
   const { updateBoard, updateItem, toggleTask, addDrafts, setBoardStatus, deleteBoardForever, reorderItems } = useKeepwai()
   const [tab, setTab] = useState<ItemKind | 'all'>('all')
+  const coverPicker = useCoverPicker(board)
 
   const tasks = sortTasks(items.filter((i) => i.kind === 'task'))
   const done = tasks.filter((t) => t.done).length
@@ -35,6 +37,7 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
   const actions: MenuAction[] =
     board.status === 'active'
       ? [
+          ...coverPicker.actions,
           { label: 'เก็บเข้าคลัง', icon: Archive, onSelect: () => (setBoardStatus(board.id, 'archived'), onBack()) },
           { label: 'ย้ายไปถังขยะ', icon: Trash2, onSelect: () => (setBoardStatus(board.id, 'trashed'), onBack()), danger: true },
         ]
@@ -45,8 +48,8 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
             { label: 'ลบถาวร', icon: XCircle, onSelect: () => (deleteBoardForever(board.id), onBack()), danger: true },
           ]
 
-  // The stage shows the board's first picture.
-  const cover = items.find((i) => (i.kind === 'image' || i.kind === 'video') && i.src)?.src ?? items.find((i) => i.preview?.image)?.preview?.image
+  // The stage shows the chosen cover, else the board's first picture.
+  const cover = board.cover ?? items.find((i) => (i.kind === 'image' || i.kind === 'video') && i.src)?.src ?? items.find((i) => i.preview?.image)?.preview?.image
 
   return (
     <div className="animate-rise">
@@ -86,7 +89,12 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
           />
           </div>
         }
-        corner={<Menu actions={actions} />}
+        corner={
+          <>
+            {coverPicker.input}
+            <Menu actions={actions} />
+          </>
+        }
       />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">

@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { Menu, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 
 interface Props {
   query: string
   onQuery: (q: string) => void
-  onMenu: () => void
 }
 
-export function TopBar({ query, onQuery, onMenu }: Props) {
+export function TopBar({ query, onQuery }: Props) {
   const input = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -26,10 +25,6 @@ export function TopBar({ query, onQuery, onMenu }: Props) {
 
   return (
     <header className="glass sticky top-0 z-20 flex items-center gap-3 border-x-0 border-t-0 border-b-line/70 px-4 py-3 sm:px-6 lg:px-8">
-      <button onClick={onMenu} className="-ml-1 rounded-lg p-2 text-ink-2 hover:bg-tint-50 lg:hidden" aria-label="เปิดเมนู">
-        <Menu className="size-5" />
-      </button>
-
       <label className="group relative flex h-11 w-full max-w-[560px] items-center rounded-[12px] border border-line bg-surface/80 pl-11 pr-3 transition focus-within:border-accent/40 focus-within:bg-surface focus-within:shadow-[0_0_0_4px_var(--day-ring)]">
         <Search className="pointer-events-none absolute left-3.5 size-[18px] text-mute group-focus-within:text-accent-fg" />
         <input

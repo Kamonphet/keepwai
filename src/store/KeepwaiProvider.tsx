@@ -4,8 +4,8 @@ import type { Board, BoardStatus, Item, Snapshot } from '../types'
 import { StorageFullError, type Repository } from '../storage/repository'
 import { IndexedDbRepository } from '../storage/indexedDb'
 import { uid } from '../lib/format'
-import { blobIdsOf, primeMedia, setBlobSource } from '../lib/media'
-import { toItem, type Draft } from '../lib/universalSave'
+import { primeMedia, setBlobSource, snapshotBlobIds, storedRef } from '../lib/media'
+import { shrinkImage, toItem, type Draft } from '../lib/universalSave'
 import { INBOX_ID, inboxBoard } from '../lib/tags'
 
 export interface Toast {
@@ -29,7 +29,9 @@ interface Store {
   dismissToast: () => void
   notify: (t: Omit<Toast, 'id'>) => void
   createBoard: (title: string, hue: number, description?: string) => Board
-  updateBoard: (id: string, patch: Partial<Pick<Board, 'title' | 'description' | 'hue'>>) => void
+  updateBoard: (id: string, patch: Partial<Pick<Board, 'title' | 'description' | 'hue' | 'cover'>>) => void
+  /** Shrinks the picture and makes it the board's cover; null removes the cover. */
+  setBoardCover: (id: string, file: File | null) => Promise<void>
   setBoardStatus: (id: string, status: BoardStatus) => void
   deleteBoardForever: (id: string) => void
   emptyTrash: () => void
@@ -83,7 +85,7 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
     setTimeout(async () => {
       const { boards, items } = snapRef.current
       let used = new Blob([JSON.stringify(boards), JSON.stringify(items)]).size
-      const ids = new Set(items.flatMap(blobIdsOf))
+      const ids = snapshotBlobIds({ boards, items })
       for (const id of ids) used += (await repo.getBlob(id).catch(() => undefined))?.size ?? 0
       const quota = (await navigator.storage?.estimate?.().catch(() => undefined))?.quota ?? 0
       setStorage({ used, quota })
@@ -133,7 +135,7 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
           data = { ...data, boards: [...data.boards, inbox] }
         }
         // Blobs whose items were deleted (and are past undo) are dropped here.
-        await repo.pruneBlobs(new Set(data.items.flatMap(blobIdsOf)))
+        await repo.pruneBlobs(snapshotBlobIds(data))
         if (!alive) return
         setSnap(data)
         setReady(true)
@@ -230,6 +232,18 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
     [commit, repo],
   )
 
+  const setBoardCover = useCallback<Store['setBoardCover']>(
+    async (id, file) => {
+      if (!file) return updateBoard(id, { cover: undefined })
+      const blob = await shrinkImage(file, 1200, 0.78)
+      const blobId = uid()
+      primeMedia(blobId, blob)
+      await repo.putBlob(blobId, blob)
+      updateBoard(id, { cover: storedRef(blobId) })
+    },
+    [repo, updateBoard],
+  )
+
   const setBoardStatus = useCallback<Store['setBoardStatus']>(
     (id, status) => {
       const s = snapRef.current
@@ -252,9 +266,10 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
     (id) => {
       const s = snapRef.current
       const items = s.items.filter((it) => it.boardId !== id)
-      commit({ ...s, boards: s.boards.filter((b) => b.id !== id), items }, async () => {
+      const boards = s.boards.filter((b) => b.id !== id)
+      commit({ ...s, boards, items }, async () => {
         await repo.removeBoard(id)
-        await repo.pruneBlobs(new Set(items.flatMap(blobIdsOf)))
+        await repo.pruneBlobs(snapshotBlobIds({ boards, items }))
       })
     },
     [commit, repo],
@@ -266,9 +281,10 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
     if (!ids.length) return
     const drop = new Set(ids)
     const items = s.items.filter((it) => !drop.has(it.boardId))
-    commit({ ...s, boards: s.boards.filter((b) => !drop.has(b.id)), items }, async () => {
+    const boards = s.boards.filter((b) => !drop.has(b.id))
+    commit({ ...s, boards, items }, async () => {
       for (const id of ids) await repo.removeBoard(id)
-      await repo.pruneBlobs(new Set(items.flatMap(blobIdsOf)))
+      await repo.pruneBlobs(snapshotBlobIds({ boards, items }))
     })
   }, [commit, repo])
 
@@ -441,6 +457,7 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
     notify,
     createBoard,
     updateBoard,
+    setBoardCover,
     setBoardStatus,
     deleteBoardForever,
     emptyTrash,

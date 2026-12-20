@@ -28,7 +28,7 @@ export function CelebrateHost() {
       role="status"
       key={shown.id}
       data-leaving={leaving || undefined}
-      className="celebrate pointer-events-none fixed bottom-24 right-5 z-[60] flex items-end gap-1 sm:bottom-8 sm:right-8"
+      className="celebrate pointer-events-none fixed bottom-28 right-5 z-[60] flex items-end gap-1 lg:bottom-8 lg:right-8"
     >
       <p className="celebrate-bubble mb-16 max-w-[220px] rounded-[16px] rounded-br-[4px] bg-surface px-4 py-3 text-[14px] font-semibold leading-snug text-ink shadow-lift ring-1 ring-edge">
         งานใน “{shown.boardTitle}” ครบแล้ว

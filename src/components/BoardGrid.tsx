@@ -51,8 +51,8 @@ export function BoardGrid({ boards, itemsByBoard, onOpen, lead, onReorder }: Pro
 
   if (!onReorder)
     return (
-      <div className="masonry">
-        {lead}
+      <div className="board-grid">
+        {lead && <div className="col-span-2 sm:col-span-1">{lead}</div>}
         {boards.map((b, i) => (
           <BoardCard key={b.id} board={b} items={itemsByBoard.get(b.id) ?? []} index={i} onOpen={() => onOpen(b.id)} />
         ))}
@@ -68,8 +68,8 @@ export function BoardGrid({ boards, itemsByBoard, onOpen, lead, onReorder }: Pro
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
       <SortableContext items={ids} strategy={rectSortingStrategy}>
-        <div className="masonry">
-          {lead}
+        <div className="board-grid">
+          {lead && <div className="col-span-2 sm:col-span-1">{lead}</div>}
           {boards.map((b, i) => (
             <SortableBoard key={b.id} board={b} items={itemsByBoard.get(b.id) ?? []} index={i} onOpen={() => onOpen(b.id)} />
           ))}

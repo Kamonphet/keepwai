@@ -26,7 +26,25 @@ function Tile({ item, hue, className = '' }: { item: Item; hue: number; classNam
   )
 }
 
+function Cover({ board }: { board: Board }) {
+  const [failed, setFailed] = useState(false)
+  const src = useMediaUrl(board.cover)
+  return (
+    <div className="relative aspect-[16/10] overflow-hidden" style={{ background: `hsl(${board.hue} 70% var(--pastel-1))` }}>
+      {src && !failed && (
+        <img
+          src={src}
+          alt=""
+          onError={() => setFailed(true)}
+          className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.03]"
+        />
+      )}
+    </div>
+  )
+}
+
 export function Collage({ board, visuals }: { board: Board; visuals: Item[] }) {
+  if (board.cover) return <Cover board={board} />
   const v = visuals.slice(0, 3)
 
   if (v.length === 0) {
@@ -34,11 +52,11 @@ export function Collage({ board, visuals }: { board: Board; visuals: Item[] }) {
     const initial = [...board.title.trim()].find((c) => !/[เแโใไ]/.test(c)) ?? 'K'
     return (
       <div
-        className="relative flex h-32 items-end overflow-hidden px-5 pb-3"
+        className="relative flex h-20 items-end overflow-hidden px-4 pb-2 sm:h-32 sm:px-5 sm:pb-3"
         style={{ background: `linear-gradient(135deg, hsl(${board.hue} 75% var(--pastel-1)), hsl(${board.hue + 25} 70% var(--pastel-2)))` }}
       >
         <span
-          className="select-none text-[88px] font-semibold leading-none tracking-[-0.04em]"
+          className="select-none text-[56px] font-semibold sm:text-[88px] leading-none tracking-[-0.04em]"
           style={{ color: `hsl(${board.hue} 55% var(--pastel-icon))` }}
           aria-hidden
         >
@@ -59,7 +77,7 @@ export function Collage({ board, visuals }: { board: Board; visuals: Item[] }) {
     )
 
   return (
-    <div className="grid aspect-[4/3] grid-cols-3 grid-rows-2 gap-[3px]">
+    <div className="grid aspect-[16/10] grid-cols-3 grid-rows-2 gap-[3px] sm:aspect-[4/3]">
       <Tile item={v[0]} hue={board.hue} className="col-span-2 row-span-2" />
       <Tile item={v[1]} hue={board.hue} />
       <Tile item={v[2]} hue={board.hue} />

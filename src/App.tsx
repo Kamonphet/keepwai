@@ -14,6 +14,7 @@ import { supabase } from './sync/client'
 import { disablePush, enablePush } from './lib/push'
 import { Sidebar } from './components/Sidebar'
 import { TopBar } from './components/TopBar'
+import { BottomNav } from './components/BottomNav'
 import { Hero } from './components/Hero'
 import { BoardGrid } from './components/BoardGrid'
 import { ItemViewer } from './components/ItemViewer'
@@ -462,9 +463,10 @@ export default function App() {
         onClose={() => setMenuOpen(false)}
       />
       <div className="min-w-0 flex-1">
-        <TopBar query={query} onQuery={setQuery} onMenu={() => setMenuOpen(true)} />
-        <main className="mx-auto max-w-[1680px] px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-8">{content}</main>
+        <TopBar query={query} onQuery={setQuery} />
+        <main className="mx-auto max-w-[1680px] px-4 pb-32 pt-6 lg:pb-24 sm:px-6 lg:px-8 lg:pt-8">{content}</main>
       </div>
+      <BottomNav view={view} onNavigate={navigate} onNewBoard={openNew} onMenu={() => setMenuOpen(true)} inboxCount={inboxItems.length} />
       <NewBoardDialog
         open={newBoardOpen}
         onClose={() => setNewBoardOpen(false)}

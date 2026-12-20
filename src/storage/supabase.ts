@@ -3,7 +3,7 @@ import type { Board, Item, Snapshot } from '../types'
 import type { Repository } from './repository'
 import { IndexedDbRepository } from './indexedDb'
 import { MEDIA_BUCKET } from '../sync/client'
-import { blobIdsOf } from '../lib/media'
+import { snapshotBlobIds } from '../lib/media'
 
 /*
  * Local-first sync. Every write lands in IndexedDB at once (so the app works
@@ -248,7 +248,7 @@ export class SupabaseRepository implements Repository {
     await this.mark([
       ...snap.boards.map((b) => `board:${b.id}` as const),
       ...snap.items.map((i) => `item:${i.id}` as const),
-      ...snap.items.flatMap(blobIdsOf).map((id) => `blob:${id}` as const),
+      ...[...snapshotBlobIds(snap)].map((id) => `blob:${id}` as const),
     ])
     await this.flush()
   }

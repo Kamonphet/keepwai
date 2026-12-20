@@ -8,6 +8,8 @@ export interface Board {
   description?: string
   /** Hue (0–360) used when the board has no images yet. */
   hue: number
+  /** Cover picture the user chose, a stored blob ref. */
+  cover?: string
   status: BoardStatus
   createdAt: number
   updatedAt: number

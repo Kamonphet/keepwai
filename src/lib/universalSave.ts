@@ -87,19 +87,19 @@ function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number): P
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
 }
 
-async function shrinkImage(file: File): Promise<Blob> {
+export async function shrinkImage(file: File, maxEdge = MAX_IMAGE_EDGE, quality = 0.82): Promise<Blob> {
   // SVGs are text, and GIFs would lose their animation on a canvas.
   if (file.type === 'image/svg+xml' || file.type === 'image/gif') return file
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bitmap.width * scale)
   canvas.height = Math.round(bitmap.height * scale)
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
-  const webp = await canvasBlob(canvas, 'image/webp', 0.82)
+  const webp = await canvasBlob(canvas, 'image/webp', quality)
   if (webp?.type === 'image/webp') return webp
-  return (await canvasBlob(canvas, 'image/jpeg', 0.82)) ?? file
+  return (await canvasBlob(canvas, 'image/jpeg', quality)) ?? file
 }
 
 async function videoPoster(file: File): Promise<Blob | undefined> {

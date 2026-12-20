@@ -7,6 +7,7 @@ import { Collage } from './Collage'
 import type { ReactNode } from 'react'
 import { AddTaskInline, CheckRow, ProgressBar, sortTasks } from './Checklist'
 import { Menu, type MenuAction } from './Menu'
+import { useCoverPicker } from './CoverPicker'
 
 const VISIBLE_TASKS = 4
 
@@ -21,6 +22,7 @@ interface Props {
 
 export function BoardCard({ board, items, onOpen, index = 0, handle }: Props) {
   const { toggleTask, updateItem, setBoardStatus, deleteBoardForever, addDrafts } = useKeepwai()
+  const coverPicker = useCoverPicker(board)
 
   const visuals = items.filter((i) => (i.kind === 'image' || i.kind === 'video') && i.src).sort((a, b) => b.createdAt - a.createdAt)
   const tasks = sortTasks(items.filter((i) => i.kind === 'task'))
@@ -34,6 +36,7 @@ export function BoardCard({ board, items, onOpen, index = 0, handle }: Props) {
   const actions: MenuAction[] =
     board.status === 'active'
       ? [
+          ...coverPicker.actions,
           { label: 'เก็บเข้าคลัง', icon: Archive, onSelect: () => setBoardStatus(board.id, 'archived') },
           { label: 'ย้ายไปถังขยะ', icon: Trash2, onSelect: () => setBoardStatus(board.id, 'trashed'), danger: true },
         ]
@@ -56,19 +59,20 @@ export function BoardCard({ board, items, onOpen, index = 0, handle }: Props) {
         <Collage board={board} visuals={visuals} />
       </button>
 
-      <div className="px-4 pb-4 pt-3.5">
+      <div className="px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3.5">
+        {coverPicker.input}
         <div className="flex items-start gap-2">
           <button onClick={onOpen} className="min-w-0 flex-1 text-left">
-            <h3 className="truncate text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink hover:text-accent-deep">
+            <h3 className="truncate text-[14px] font-semibold sm:text-[16px] leading-snug tracking-[-0.01em] text-ink hover:text-accent-deep">
               {board.title}
             </h3>
-            {board.description && <p className="mt-0.5 line-clamp-1 text-[13px] text-mute">{board.description}</p>}
+            {board.description && <p className="mt-0.5 line-clamp-1 hidden text-[13px] text-mute sm:block">{board.description}</p>}
           </button>
           {handle}
           <Menu actions={actions} label={`ตัวเลือกของ ${board.title}`} />
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-mute">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-mute sm:mt-3">
           <span className="tabular font-medium text-ink-2">{items.length} ไอเทม</span>
           {kindCounts.map(([k, n]) => {
             const M = KIND_META[k]
@@ -79,17 +83,17 @@ export function BoardCard({ board, items, onOpen, index = 0, handle }: Props) {
               </span>
             )
           })}
-          <span className="ml-auto">{timeAgo(board.updatedAt)}</span>
+          <span className="ml-auto hidden sm:inline">{timeAgo(board.updatedAt)}</span>
         </div>
 
         {tasks.length > 0 && (
-          <div className="mt-3.5">
+          <div className="mt-2.5 sm:mt-3.5">
             <ProgressBar done={done} total={tasks.length} />
           </div>
         )}
 
         {board.status === 'active' && (
-          <ul className="-mx-1.5 mt-2.5 space-y-px">
+          <ul className="-mx-1.5 mt-2.5 hidden space-y-px sm:block">
             {shown.map((t) => (
               <CheckRow key={t.id} task={t} onToggle={() => toggleTask(t.id)} onDue={(due) => updateItem(t.id, { due })} />
             ))}
