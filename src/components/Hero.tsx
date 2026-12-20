@@ -79,7 +79,7 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="absolute right-0 top-0 h-[150px] w-[150px] rounded-bl-[56px] md:bottom-0 md:rounded-none md:h-full md:w-[360px] lg:w-[380px] 2xl:w-[520px]"
+          className="absolute inset-y-0 right-0 h-full w-[118px] md:w-[360px] lg:w-[380px] 2xl:w-[520px]"
         >
           <defs>
             <linearGradient id="hero-stage" x1="0" y1="0" x2="0.4" y2="1">
@@ -104,14 +104,15 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
 
       {/* Layer 3: the content, kept clear of the stage. */}
       <div className="relative px-5 py-6 sm:px-8 sm:py-8 md:min-h-[240px] md:pr-[330px] lg:pr-[350px] 2xl:pr-[500px]">
+        <div className="pr-[112px] md:pr-0">
         <div className="flex items-end justify-between gap-6">
-          <div className="animate-rise min-h-[118px] pr-[118px] md:min-h-0 md:pr-0">
+          <div className="animate-rise">
             <p className="text-[13.5px] font-medium text-accent-deep/80">{date}</p>
-            <h1 className="mt-1 text-[32px] font-semibold leading-[1.2] tracking-[-0.03em] text-ink sm:text-[44px]">{greeting(now)}</h1>
+            <h1 className="mt-1 text-[28px] font-semibold leading-[1.2] min-[400px]:text-[32px] tracking-[-0.03em] text-ink sm:text-[44px]">{greeting(now)}</h1>
           </div>
         </div>
 
-        <dl className="animate-rise mt-4 grid md:mt-7 w-fit grid-cols-[auto_auto_auto] [animation-delay:90ms]">
+        <dl className="animate-rise mt-6 grid w-fit grid-cols-[auto_auto] gap-y-5 [animation-delay:90ms] md:mt-7 md:grid-cols-[auto_auto_auto] md:gap-y-0">
           <div className="pr-5">
             <dt className="flex items-center gap-1.5 text-[12.5px] text-mute">
               <FolderKanban className="size-3.5 text-accent-fg" />
@@ -119,7 +120,7 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
             </dt>
             <dd className="tabular mt-1 text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink">{boardCount}</dd>
           </div>
-          <div className="border-l border-accent/15 px-5">
+          <div className="order-3 col-span-2 md:order-none md:col-span-1 md:border-l md:border-accent/15 md:px-5">
             <dt className="flex items-center gap-1.5 text-[12.5px] text-mute">
               <HardDrive className="size-3.5 text-accent-fg" />
               พื้นที่ที่ใช้
@@ -147,6 +148,7 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
             </dd>
           </div>
         </dl>
+        </div>
 
       {due.length > 0 && (
         <div className="animate-rise relative mt-4 [animation-delay:150ms]">
