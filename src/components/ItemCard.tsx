@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Check, ChevronDown, Download, ExternalLink, Pin, PinOff, Play, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, Download, ExternalLink, Image as ImageIcon, Link2, Paperclip, Pin, PinOff, Play, Trash2 } from 'lucide-react'
 import type { Board, Item } from '../types'
 import { useKeepwai } from '../store/KeepwaiProvider'
 import { KIND_META } from '../lib/kinds'
 import { formatBytes, hostOf, timeAgo } from '../lib/format'
 import { downloadStored, isStored, useMediaUrl } from '../lib/media'
 import { tagsOf } from '../lib/tags'
+import { linksOf, mediaOf } from '../lib/parts'
 import { CheckRow } from './Checklist'
 
 function Visual({ item }: { item: Item }) {
@@ -47,6 +48,30 @@ function Cover({ src }: { src: string }) {
         className="size-full object-cover"
       />
     </div>
+  )
+}
+
+/** What else the card holds, shown once it holds more than its main thing. */
+function Parts({ item }: { item: Item }) {
+  const links = linksOf(item).length
+  const media = mediaOf(item)
+  const pictures = media.filter((m) => m.kind === 'image').length
+  const files = media.length - pictures
+  if (links + media.length < 2) return null
+  const parts = [
+    { n: links, icon: Link2, label: 'ลิงก์' },
+    { n: pictures, icon: ImageIcon, label: 'รูป' },
+    { n: files, icon: Paperclip, label: 'ไฟล์' },
+  ].filter((p) => p.n > 0)
+  return (
+    <ul className="mt-2 flex flex-wrap gap-1.5">
+      {parts.map(({ n, icon: Icon, label }) => (
+        <li key={label} className="tabular flex items-center gap-1 rounded-md bg-tint-50 px-1.5 py-0.5 text-[11.5px] font-medium text-ink-2" aria-label={`${label} ${n}`}>
+          <Icon className="size-3.5 text-accent-fg" />
+          {n}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -126,6 +151,7 @@ export function ItemCard({ item, boardTitle, index = 0, onOpen, onTag, selecting
                 {item.kind === 'file' && item.fileSize !== undefined && (
                   <p className="tabular mt-0.5 text-[12px] text-mute">{formatBytes(item.fileSize)}</p>
                 )}
+                <Parts item={item} />
               </div>
             </div>
           )}

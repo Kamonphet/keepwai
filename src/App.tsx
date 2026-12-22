@@ -3,6 +3,7 @@ import { Archive, CheckSquare, FolderKanban, Hash, Inbox, Plus, Search, SearchX,
 import type { Board, Item, ItemKind, View } from './types'
 import { useKeepwai } from './store/KeepwaiProvider'
 import { FILTER_ORDER, KIND_META } from './lib/kinds'
+import { hasKind } from './lib/parts'
 import { dateKey, daysUntil, fold } from './lib/format'
 import { INBOX_ID, byPinThenNew, normTag, tagCounts, tagsOf } from './lib/tags'
 import { SelectionBar } from './components/SelectionBar'
@@ -178,10 +179,7 @@ export default function App() {
 
   const kindCounts = useMemo(() => {
     const c = Object.fromEntries(FILTER_ORDER.map((k) => [k, 0])) as Record<ItemKind | 'all', number>
-    for (const it of liveItems) {
-      c[it.kind]++
-      c.all++
-    }
+    for (const it of liveItems) for (const k of FILTER_ORDER) if (hasKind(it, k)) c[k]++
     return c
   }, [liveItems])
 
@@ -234,7 +232,16 @@ export default function App() {
     const hit = (s?: string) => !!s && fold(s).includes(q)
     const matchBoards = boards.filter((b) => b.status !== 'trashed' && !b.system && (hit(b.title) || hit(b.description)))
     const matchItems = visible
-      .filter((it) => hit(it.title) || hit(it.body) || hit(it.url) || hit(it.fileName) || hit(it.ocrText))
+      .filter(
+        (it) =>
+          hit(it.title) ||
+          hit(it.body) ||
+          hit(it.url) ||
+          hit(it.fileName) ||
+          hit(it.ocrText) ||
+          !!it.links?.some(hit) ||
+          !!it.attachments?.some((a) => hit(a.name)),
+      )
       .sort(byPinThenNew)
     return { boards: matchBoards, items: matchItems }
   }, [q, boards, items, boardById])
@@ -352,7 +359,7 @@ export default function App() {
     )
   } else if (view.name === 'filter') {
     const M = KIND_META[view.kind]
-    const list = liveItems.filter((it) => view.kind === 'all' || it.kind === view.kind).sort(byPinThenNew)
+    const list = liveItems.filter((it) => hasKind(it, view.kind)).sort(byPinThenNew)
     content = (
       <>
         <PageHeader title={M.label} count={list.length} icon={M.icon}>

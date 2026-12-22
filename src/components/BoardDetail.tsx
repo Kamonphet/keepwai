@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Archive, ArchiveRestore, ArrowLeft, RotateCcw, Trash2, XCircle } from 'lucide-react'
+import { hasKind } from '../lib/parts'
 import type { Board, Item, ItemKind } from '../types'
 import { useKeepwai } from '../store/KeepwaiProvider'
 import { KIND_META } from '../lib/kinds'
@@ -31,7 +32,7 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
   const tasks = sortTasks(items.filter((i) => i.kind === 'task'))
   const done = tasks.filter((t) => t.done).length
   const others = items
-    .filter((i) => i.kind !== 'task' && (tab === 'all' || i.kind === tab))
+    .filter((i) => i.kind !== 'task' && hasKind(i, tab))
     .sort(byPinThenNew)
 
   const actions: MenuAction[] =
@@ -103,7 +104,7 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
           <div className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 pb-1" role="tablist">
             {TABS.map((k) => {
               const M = KIND_META[k]
-              const n = k === 'all' ? items.filter((i) => i.kind !== 'task').length : items.filter((i) => i.kind === k).length
+              const n = k === 'all' ? items.filter((i) => i.kind !== 'task').length : items.filter((i) => hasKind(i, k)).length
               if (k !== 'all' && !n) return null
               const active = tab === k
               return (

@@ -26,6 +26,19 @@ export interface LinkPreview {
   image?: string
 }
 
+/** A picture, video or file kept alongside a card's main one. */
+export interface Attachment {
+  id: string
+  kind: 'image' | 'video' | 'file'
+  name: string
+  size?: number
+  mime?: string
+  /** The picture itself, or a video's poster: a stored ref or a web URL. */
+  src?: string
+  /** `idb:<id>` pointing at a video's or file's bytes. */
+  data?: string
+}
+
 export interface Item {
   id: string
   boardId: string
@@ -38,8 +51,12 @@ export interface Item {
    * the local blob store. Also used as a video poster.
    */
   src?: string
-  /** Free text for notes. */
+  /** Free text: a note's content, or any card's details. */
   body?: string
+  /** Links after the first one (which is `url`). */
+  links?: string[]
+  /** Pictures, videos and files after the main one (which uses `src`/`fileData`). */
+  attachments?: Attachment[]
   fileName?: string
   fileSize?: number
   mime?: string

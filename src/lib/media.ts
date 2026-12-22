@@ -10,7 +10,7 @@ export const storedRef = (id: string) => STORED + id
 
 /** Every blob id an item depends on. */
 export function blobIdsOf(item: Item): string[] {
-  return [item.src, item.fileData].filter(isStored).map(storedId)
+  return [item.src, item.fileData, ...(item.attachments ?? []).flatMap((a) => [a.src, a.data])].filter(isStored).map(storedId)
 }
 
 /** Every blob id a snapshot depends on: card files and board covers. */

@@ -5,7 +5,8 @@ import { StorageFullError, type Repository } from '../storage/repository'
 import { IndexedDbRepository } from '../storage/indexedDb'
 import { uid } from '../lib/format'
 import { primeMedia, setBlobSource, snapshotBlobIds, storedRef } from '../lib/media'
-import { shrinkImage, toItem, type Draft } from '../lib/universalSave'
+import { draftFromFile, shrinkImage, toAttachment, toItem, type Draft } from '../lib/universalSave'
+import { linksOf, mediaOf, withParts } from '../lib/parts'
 import { INBOX_ID, inboxBoard } from '../lib/tags'
 
 export interface Toast {
@@ -38,6 +39,8 @@ interface Store {
   addDrafts: (boardId: string, drafts: Draft[]) => Item[]
   toggleTask: (id: string) => void
   updateItem: (id: string, patch: Partial<Item>) => void
+  /** Adds pictures, videos or files to a card. */
+  attachFiles: (id: string, files: File[]) => Promise<void>
   moveItem: (id: string, boardId: string) => void
   moveItems: (ids: string[], boardId: string) => void
   removeItem: (id: string) => void
@@ -53,7 +56,10 @@ interface Store {
 
 const Ctx = createContext<Store | null>(null)
 
-const revokeTemp = (d: Draft) => d.src?.startsWith('blob:') && URL.revokeObjectURL(d.src)
+const revokeTemp = (d: Draft): void => {
+  if (d.src?.startsWith('blob:')) URL.revokeObjectURL(d.src)
+  d.extras?.forEach(revokeTemp)
+}
 
 interface ProviderProps {
   children: ReactNode
@@ -318,6 +324,26 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
     [commit, repo],
   )
 
+  const attachFiles = useCallback<Store['attachFiles']>(
+    async (id, files) => {
+      if (!files.length) return
+      const drafts = await Promise.all(files.map(draftFromFile))
+      const built = drafts.map(toAttachment)
+      drafts.forEach(revokeTemp)
+      const blobs = built.flatMap((b) => b.blobs)
+      for (const [bid, blob] of blobs) primeMedia(bid, blob)
+      const s = snapRef.current
+      const it = s.items.find((x) => x.id === id)
+      if (!it) return
+      const next = withParts(it, linksOf(it), [...mediaOf(it), ...built.map((b) => b.attachment)])
+      commit({ ...s, items: s.items.map((x) => (x.id === id ? next : x)) }, async () => {
+        for (const [bid, blob] of blobs) await repo.putBlob(bid, blob)
+        await repo.saveItems([next])
+      })
+    },
+    [commit, repo],
+  )
+
   /** Puts earlier versions of these items back (or re-adds them), for undo. */
   const restoreItems = useCallback(
     (before: Item[]) => {
@@ -464,6 +490,7 @@ export function KeepwaiProvider({ children, repository, refreshOnFocus }: Provid
     addDrafts,
     toggleTask,
     updateItem,
+    attachFiles,
     moveItem,
     moveItems,
     removeItem,

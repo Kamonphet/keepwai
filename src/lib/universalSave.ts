@@ -1,4 +1,4 @@
-import type { Item } from '../types'
+import type { Attachment, Item } from '../types'
 import { hostOf, uid } from './format'
 import { storedRef } from './media'
 
@@ -7,6 +7,8 @@ export type Draft = Omit<Item, 'id' | 'boardId' | 'createdAt'> & {
   blob?: Blob
   /** A video's poster frame, stored separately so cards stay light. */
   poster?: Blob
+  /** More pictures, videos and files kept on the same card. */
+  extras?: Draft[]
 }
 
 const URL_RE = /^https?:\/\/\S+$/i
@@ -158,7 +160,7 @@ export async function draftsFromDataTransfer(dt: DataTransfer): Promise<Draft[]>
  * references are assigned up front so the item never holds a temporary URL.
  */
 export function toItem(draft: Draft, boardId: string, offset = 0): { item: Item; blobs: [string, Blob][] } {
-  const { blob, poster, ...rest } = draft
+  const { blob, poster, extras, ...rest } = draft
   const item: Item = { ...rest, id: uid(), boardId, createdAt: Date.now() + offset }
   const blobs: [string, Blob][] = []
   if (rest.src?.startsWith('blob:')) item.src = undefined
@@ -176,5 +178,28 @@ export function toItem(draft: Draft, boardId: string, offset = 0): { item: Item;
     blobs.push([id, poster])
     item.src = storedRef(id)
   }
+  if (extras?.length) {
+    item.attachments = extras.map((d) => {
+      const a = toAttachment(d)
+      blobs.push(...a.blobs)
+      return a.attachment
+    })
+  }
   return { item, blobs }
+}
+
+/** A picked file as something attached to a card, with the blobs it still needs written. */
+export function toAttachment(d: Draft): { attachment: Attachment; blobs: [string, Blob][] } {
+  const blobs: [string, Blob][] = []
+  const kind = d.kind === 'image' || d.kind === 'video' ? d.kind : 'file'
+  const attachment: Attachment = { id: uid(), kind, name: d.fileName ?? d.title, size: d.fileSize, mime: d.mime }
+  const keep = (b: Blob) => {
+    const id = uid()
+    blobs.push([id, b])
+    return storedRef(id)
+  }
+  if (kind === 'image' && d.blob) attachment.src = keep(d.blob)
+  else if (d.blob) attachment.data = keep(d.blob)
+  if (d.poster) attachment.src = keep(d.poster)
+  return { attachment, blobs }
 }

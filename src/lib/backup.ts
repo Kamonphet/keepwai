@@ -1,5 +1,5 @@
 import { INBOX_ID, inboxBoard } from './tags'
-import type { Board, BoardStatus, Item, ItemKind, LinkPreview, Snapshot } from '../types'
+import type { Attachment, Board, BoardStatus, Item, ItemKind, LinkPreview, Snapshot } from '../types'
 import { isStored, snapshotBlobIds, storedId } from './media'
 import { dateKey } from './format'
 
@@ -111,6 +111,8 @@ function cleanItem(raw: unknown, boardIds: Set<string>, blobIds: Set<string>): I
     url: webUrl(r.url),
     src: imageSrc(r.src, blobIds),
     body: str(r.body, 100_000),
+    links: cleanLinks(r.links),
+    attachments: cleanAttachments(r.attachments, blobIds),
     fileName: str(r.fileName, 255),
     fileSize: num(r.fileSize),
     mime: str(r.mime, 120),
@@ -125,6 +127,35 @@ function cleanItem(raw: unknown, boardIds: Set<string>, blobIds: Set<string>): I
     previewAt: num(r.previewAt),
     createdAt: num(r.createdAt) ?? Date.now(),
   }
+}
+
+function cleanLinks(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const out = raw.slice(0, 100).map(webUrl).filter((u): u is string => !!u)
+  return out.length ? out : undefined
+}
+
+function cleanAttachments(raw: unknown, blobIds: Set<string>): Attachment[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const out: Attachment[] = []
+  for (const a of raw.slice(0, 200)) {
+    if (!a || typeof a !== 'object') continue
+    const r = a as Record<string, unknown>
+    const id = str(r.id, 80)
+    const kind = r.kind
+    if (!id || !ID_RE.test(id) || (kind !== 'image' && kind !== 'video' && kind !== 'file')) continue
+    const data = str(r.data, 100)
+    out.push({
+      id,
+      kind,
+      name: str(r.name, 255) ?? 'ไฟล์',
+      size: num(r.size),
+      mime: str(r.mime, 120),
+      src: imageSrc(r.src, blobIds),
+      data: data && isStored(data) && blobIds.has(storedId(data)) ? data : undefined,
+    })
+  }
+  return out.length ? out : undefined
 }
 
 function cleanPreview(raw: unknown): LinkPreview | undefined {

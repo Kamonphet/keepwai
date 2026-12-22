@@ -7,7 +7,7 @@ type Save = (id: string, patch: Partial<Item>) => void
 
 const isWeb = (url?: string) => !!url && /^https?:\/\//i.test(url)
 
-export const needsPreview = (it: Item) => it.kind === 'link' && isWeb(it.url) && !it.previewAt
+export const needsPreview = (it: Item) => it.kind !== 'task' && it.kind !== 'video' && isWeb(it.url) && !it.previewAt
 
 /** Titles the app made up from the address, which a page's real title should replace. */
 function autoTitle(it: Item) {

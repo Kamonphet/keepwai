@@ -31,30 +31,43 @@ const allLinks = (t: string) => {
 
 const append = (cur: string, add: string) => (cur.trim() ? cur.replace(/\s+$/, '') + '\n' : '') + add.trim()
 
+const linesOf = (t: string) => t.split(/\s*\n\s*/).map((l) => l.trim()).filter(Boolean)
+
 /**
- * Turns the four fields into cards. A link takes the heading as its title and the text as its
- * details; without a link the text is a note (or a checklist). Each file is a card of its own, and
- * a lone file takes the heading.
+ * Everything typed and attached becomes one card: the first picture (or file) is its main one,
+ * the first link its address, the text its details. Only a checklist typed on its own still
+ * becomes one card per task.
  */
 function compose(heading: string, link: string, text: string, files: Draft[]): Draft[] {
   const h = heading.trim()
   const body = text.trim()
-  const links = link.trim() ? draftsFromText(link) : []
-  const out: Draft[] = [...files]
+  const lines = linesOf(link)
+  const links = lines.filter((l) => URL_LINE.test(l))
+  // Anything in the link box that is not a link is kept with the details.
+  const stray = lines.filter((l) => !URL_LINE.test(l)).join('\n')
+  const details = [body, stray].filter(Boolean).join('\n\n') || undefined
 
-  if (links.length) {
-    links.forEach((d, i) => out.push(i ? d : { ...d, ...(h && { title: h }), ...(body && { body }) }))
-    return out
+  if (!files.length && !links.length) {
+    if (!details) return h ? [{ kind: 'note', title: h }] : []
+    const fromText = draftsFromText(details)
+    if (!h && fromText.every((d) => d.kind === 'task')) return fromText
+    return [h ? { kind: 'note', title: h, body: details } : fromText[0]]
   }
-  if (body) {
-    const fromText = draftsFromText(text)
-    if (fromText.every((d) => d.kind === 'task')) return [...out, ...fromText]
-    const [auto] = fromText
-    return [...out, h ? { kind: 'note', title: h, body } : auto]
-  }
-  if (h && out.length === 1) return [{ ...out[0], title: h }]
-  if (h && !out.length) return [{ kind: 'note', title: h }]
-  return out
+
+  const main = files.find((f) => f.kind === 'image') ?? files[0]
+  const extras = files.filter((f) => f !== main)
+  const [first, ...rest] = links
+  const base: Draft = main ?? draftsFromText(first)[0]
+  return [
+    {
+      ...base,
+      title: h || base.title,
+      url: first ?? base.url,
+      links: rest.length ? rest : undefined,
+      body: details,
+      extras: extras.length ? extras : undefined,
+    },
+  ]
 }
 
 const field =
@@ -72,7 +85,7 @@ export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreat
   const root = useRef<HTMLElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLInputElement>(null)
-  const linkRef = useRef<HTMLInputElement>(null)
+  const linkRef = useRef<HTMLTextAreaElement>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
   const depth = useRef(0)
 
@@ -85,7 +98,7 @@ export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreat
   const targetBoard = boards.find((b) => b.id === target)
 
   const pending = useMemo(() => compose(heading, link, text, files), [heading, link, text, files])
-  const linkKind = useMemo(() => (allLinks(link) ? draftsFromText(link)[0]?.kind : undefined), [link])
+  const linkKind = useMemo(() => (allLinks(link) ? draftsFromText(linesOf(link)[0])[0]?.kind : undefined), [link])
   const LinkIcon = KIND_META[linkKind ?? 'link'].icon
 
   const ingestFiles = async (list: File[]) => {
@@ -225,21 +238,22 @@ export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreat
         <label className="relative block">
           <span className="sr-only">ลิงก์</span>
           <LinkIcon
-            className={`pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 transition-colors ${linkKind ? '' : 'text-mute'}`}
+            className={`pointer-events-none absolute left-3 top-[12px] size-4 transition-colors ${linkKind ? '' : 'text-mute'}`}
             style={linkKind ? { color: KIND_META[linkKind].fg } : undefined}
           />
-          <input
+          <textarea
             ref={linkRef}
             value={link}
             onChange={(e) => setLink(e.target.value)}
-            onKeyDown={onFieldKey(() => textarea.current?.focus())}
+            onKeyDown={onFieldKey()}
             onPaste={pasteFiles}
+            rows={Math.min(6, Math.max(1, link.split('\n').length))}
             inputMode="url"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
             placeholder="ลิงก์เว็บ วิดีโอ หรือรูป"
-            className={`${field} h-10 pl-9 pr-3`}
+            className={`${field} block resize-none py-[9px] pl-9 pr-3 leading-[1.5]`}
           />
         </label>
 
