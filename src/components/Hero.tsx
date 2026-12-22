@@ -66,7 +66,7 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
   const usedPct = storage?.quota ? Math.min(100, (storage.used / storage.quota) * 100) : 0
 
   return (
-    <section className="relative mt-3 rounded-[24px] md:mt-12">
+    <section className="relative mt-3 rounded-[24px] md:mt-4">
       {/* Layer 1: the card, clipped to its rounded shape, with a day-coloured stage on the right. */}
       <div
         aria-hidden
@@ -107,7 +107,7 @@ export function Hero({ boardCount, storage, tasksDone, tasksTotal, due, resurfac
         <Mascot
           pose="hello"
           size={360}
-          className="animate-bob absolute -bottom-9 right-1 size-[156px] drop-shadow-[0_16px_24px_color-mix(in_srgb,var(--day-deep)_30%,transparent)] md:bottom-auto md:-top-[52px] md:right-4 md:size-[300px] lg:size-[320px] 2xl:right-12 2xl:size-[370px]"
+          className="animate-bob absolute -bottom-9 right-1 size-[156px] drop-shadow-[0_16px_24px_color-mix(in_srgb,var(--day-deep)_30%,transparent)] md:bottom-auto md:-top-[26px] md:right-4 md:size-[270px] lg:size-[290px] 2xl:right-12 2xl:size-[330px]"
         />
       </div>
 

@@ -4,6 +4,7 @@ import type { Board, Item, ItemKind, View } from './types'
 import { useKeepwai } from './store/KeepwaiProvider'
 import { FILTER_ORDER, KIND_META } from './lib/kinds'
 import { hasKind } from './lib/parts'
+import { Paged } from './components/Pager'
 import { dateKey, daysUntil, fold } from './lib/format'
 import { INBOX_ID, byPinThenNew, normTag, tagCounts, tagsOf } from './lib/tags'
 import { SelectionBar } from './components/SelectionBar'
@@ -268,14 +269,17 @@ export default function App() {
 
   const openTag = (tag: string) => navigate({ name: 'tag', tag })
 
+  const pageKey = `${JSON.stringify(view)}|${q}`
   const itemGrid = (list: Item[], opts: { withBoard?: boolean; lead?: React.ReactNode; moveTargets?: Board[] } = {}) => (
-    <div className="masonry">
-      {opts.lead}
-      {list.map((it, i) => (
+    <Paged
+      list={list}
+      resetKey={pageKey}
+      lead={opts.lead}
+      render={(it, i) => (
         <ItemCard
           key={it.id}
           item={it}
-          index={i}
+          index={i % 12}
           boardTitle={opts.withBoard !== false ? boardById.get(it.boardId)?.title : undefined}
           onOpen={() => openItem(list.map((x) => x.id), i)}
           onTag={openTag}
@@ -284,8 +288,8 @@ export default function App() {
           onSelect={() => toggleSelected(it.id)}
           moveTargets={opts.moveTargets}
         />
-      ))}
-    </div>
+      )}
+    />
   )
 
   const selectButton = (

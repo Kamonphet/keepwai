@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Archive, ArchiveRestore, ArrowLeft, RotateCcw, Trash2, XCircle } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowLeft, ChevronDown, ListChecks, RotateCcw, Trash2, XCircle } from 'lucide-react'
 import { hasKind } from '../lib/parts'
+import { Paged } from './Pager'
 import type { Board, Item, ItemKind } from '../types'
 import { useKeepwai } from '../store/KeepwaiProvider'
 import { KIND_META } from '../lib/kinds'
@@ -29,6 +30,13 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
   const [tab, setTab] = useState<ItemKind | 'all'>('all')
   const coverPicker = useCoverPicker(board)
 
+  const tasksKey = `keepwai:tasks-open:${board.id}`
+  const [, rerender] = useState(0)
+  const tasksOpen = localStorage.getItem(tasksKey) === '1'
+  const toggleTasks = () => {
+    localStorage.setItem(tasksKey, tasksOpen ? '0' : '1')
+    rerender((n) => n + 1)
+  }
   const tasks = sortTasks(items.filter((i) => i.kind === 'task'))
   const done = tasks.filter((t) => t.done).length
   const others = items
@@ -98,8 +106,47 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div>
         <div className="min-w-0">
+          <section className="mb-4 overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-line/80">
+            <button
+              onClick={toggleTasks}
+              aria-expanded={tasksOpen}
+              className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-tint-50/60"
+            >
+              <ListChecks className="size-[18px] shrink-0 text-accent-fg" />
+              <h2 className="shrink-0 text-[14.5px] font-semibold text-ink">รายการงาน</h2>
+              {tasks.length > 0 ? (
+                <div className="min-w-0 max-w-[360px] flex-1">
+                  <ProgressBar done={done} total={tasks.length} />
+                </div>
+              ) : (
+                <span className="flex-1 text-[13px] text-mute">{board.status === 'active' ? '+ เพิ่มงาน' : ''}</span>
+              )}
+              <span className="flex-1 max-sm:hidden" />
+              <ChevronDown className={`size-4 shrink-0 text-mute transition-transform duration-200 ${tasksOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {tasksOpen && (
+              <ul className="space-y-px border-t border-line/70 px-2.5 pb-2.5 pt-2">
+                {board.status === 'active' ? (
+                  <SortableChecklist
+                    tasks={tasks}
+                    onToggle={toggleTask}
+                    onDue={(id, due) => updateItem(id, { due })}
+                    onReorder={reorderItems}
+                  />
+                ) : (
+                  tasks.map((t) => <CheckRow key={t.id} task={t} onToggle={() => toggleTask(t.id)} />)
+                )}
+                {board.status === 'active' && (
+                  <li>
+                    <AddTaskInline onAdd={(title) => addDrafts(board.id, [{ kind: 'task', title, done: false }])} />
+                  </li>
+                )}
+              </ul>
+            )}
+          </section>
+
           <div className="flex items-center gap-2">
           <div className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 pb-1" role="tablist">
             {TABS.map((k) => {
@@ -127,51 +174,27 @@ export function BoardDetail({ board, items, onBack, onOpenItem, onTag, selection
           {others.length > 0 && <div className="shrink-0 pb-1">{selection.button}</div>}
           </div>
 
-          <div className="masonry mt-4">
-            {board.status === 'active' && !selection.selecting && <AddCard boards={[board]} boardId={board.id} onCreateBoard={() => {}} />}
-            {others.map((it, i) => (
+          <Paged
+            list={others}
+            resetKey={`${board.id}|${tab}`}
+            className="masonry mt-4"
+            lead={board.status === 'active' && !selection.selecting && <AddCard boards={[board]} boardId={board.id} onCreateBoard={() => {}} />}
+            render={(it, i) => (
               <ItemCard
                 key={it.id}
                 item={it}
-                index={i}
+                index={i % 12}
                 onOpen={() => onOpenItem(others.map((o) => o.id), i)}
                 onTag={onTag}
                 selecting={selection.selecting}
                 selected={selection.selected.has(it.id)}
                 onSelect={() => selection.toggle(it.id)}
               />
-            ))}
-          </div>
+            )}
+          />
           {!others.length && board.status !== 'active' && <Empty title="ยังไม่มีไอเทม" />}
         </div>
 
-        <aside className="h-fit rounded-card bg-surface p-4 shadow-card ring-1 ring-line/80 lg:sticky lg:top-24">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-ink">รายการงาน</h2>
-          </div>
-          {tasks.length > 0 && (
-            <div className="mt-3">
-              <ProgressBar done={done} total={tasks.length} />
-            </div>
-          )}
-          <ul className="-mx-1.5 mt-2.5 space-y-px">
-            {board.status === 'active' ? (
-              <SortableChecklist
-                tasks={tasks}
-                onToggle={toggleTask}
-                onDue={(id, due) => updateItem(id, { due })}
-                onReorder={reorderItems}
-              />
-            ) : (
-              tasks.map((t) => <CheckRow key={t.id} task={t} onToggle={() => toggleTask(t.id)} />)
-            )}
-            {board.status === 'active' && (
-              <li>
-                <AddTaskInline onAdd={(title) => addDrafts(board.id, [{ kind: 'task', title, done: false }])} />
-              </li>
-            )}
-          </ul>
-        </aside>
       </div>
     </div>
   )
