@@ -23,8 +23,26 @@ const NEW_BOARD = '__new'
 const isEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
 
+/**
+ * Applies the typed heading. One thing gets it as its title; several lines of text become one note
+ * under it; a heading alone becomes a note.
+ */
+function withHeading(heading: string, text: string, files: Draft[], textDrafts: Draft[]): Draft[] {
+  if (!heading) return [...files, ...textDrafts]
+  const body = text.trim()
+  if (!files.length && !textDrafts.length) return [{ kind: 'note', title: heading }]
+  if (textDrafts.length > 1 && textDrafts.every((d) => d.kind === 'note' || d.kind === 'link')) {
+    return [...files, { kind: 'note', title: heading, body }]
+  }
+  const all = [...files, ...textDrafts]
+  if (all.length !== 1) return all
+  const [only] = all
+  return [{ ...only, title: heading, ...(only.kind === 'note' ? { body } : {}) }]
+}
+
 export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreateBoard, onSaved, autoFocus }: Props) {
   const { addDrafts, notify } = useKeepwai()
+  const [heading, setHeading] = useState('')
   const [text, setText] = useState('')
   const [files, setFiles] = useState<Draft[]>([])
   const [busy, setBusy] = useState(false)
@@ -44,7 +62,8 @@ export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreat
   const targetBoard = boards.find((b) => b.id === target)
 
   const textDrafts = useMemo(() => draftsFromText(text), [text])
-  const pending = [...files, ...textDrafts]
+  const pending = withHeading(heading.trim(), text, files, textDrafts)
+  const shownText = pending.slice(files.length)
 
   const ingestFiles = async (list: File[]) => {
     if (!list.length) return
@@ -91,6 +110,7 @@ export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreat
       return
     }
     const created = addDrafts(target, pending)
+    setHeading('')
     setText('')
     setFiles([])
     notify({ message: `บันทึก ${created.length} รายการลง “${targetBoard?.title}” แล้ว` })
@@ -131,6 +151,22 @@ export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreat
         <h2 className="text-[15px] font-semibold text-ink">เพิ่มการ์ด</h2>
       </div>
 
+      <input
+        value={heading}
+        onChange={(e) => setHeading(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+            e.preventDefault()
+            if (e.ctrlKey || e.metaKey) save()
+            else textarea.current?.focus()
+          }
+        }}
+        maxLength={120}
+        placeholder="ชื่อหัวข้อ"
+        aria-label="ชื่อหัวข้อ"
+        className="mt-3 h-10 w-full rounded-[10px] border border-line bg-surface/90 px-3 text-[14px] font-semibold text-ink outline-none transition placeholder:font-normal placeholder:text-mute focus:border-accent/40 focus:shadow-[0_0_0_4px_var(--day-ring)]"
+      />
+
       <textarea
         ref={textarea}
         autoFocus={autoFocus}
@@ -151,7 +187,7 @@ export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreat
         }}
         rows={3}
         placeholder="วางลิงก์ ข้อความ หรือรูป"
-        className="mt-3 w-full resize-none rounded-[10px] border border-line bg-surface/90 px-3 py-2.5 text-[14px] leading-relaxed text-ink outline-none transition placeholder:text-mute focus:border-accent/40 focus:shadow-[0_0_0_4px_var(--day-ring)]"
+        className="mt-2 w-full resize-none rounded-[10px] border border-line bg-surface/90 px-3 py-2.5 text-[14px] leading-relaxed text-ink outline-none transition placeholder:text-mute focus:border-accent/40 focus:shadow-[0_0_0_4px_var(--day-ring)]"
       />
 
       {(pending.length > 0 || busy) && (
@@ -179,7 +215,7 @@ export function AddCard({ boards, boardId: fixedBoardId, initialBoardId, onCreat
               </li>
             )
           })}
-          {textDrafts.map((d, i) => {
+          {shownText.map((d, i) => {
             const M = KIND_META[d.kind]
             return (
               <li

@@ -20,6 +20,28 @@ const OUTBOX = 'outbox'
 const PAGE = 1000
 const FLUSH_DELAY = 600
 
+/** The server's rows, with this device's version wherever a change has not been sent yet. */
+function keepPending(remote: Snapshot, local: Snapshot, pending: Set<string>): Snapshot {
+  const merge = <T extends { id: string }>(prefix: 'board' | 'item', theirs: T[], ours: T[], newer: (a: T, b: T) => boolean) => {
+    const mine = new Map(ours.map((r) => [r.id, r]))
+    const out = new Map(theirs.map((r) => [r.id, r]))
+    for (const [id, server] of out) {
+      const here = mine.get(id)
+      if (pending.has(`${prefix}:${id}`)) {
+        if (here) out.set(id, here)
+        else out.delete(id)
+      } else if (here && newer(here, server)) out.set(id, here)
+    }
+    for (const [id, here] of mine) if (!out.has(id) && pending.has(`${prefix}:${id}`)) out.set(id, here)
+    return [...out.values()]
+  }
+  return {
+    ...remote,
+    boards: merge('board', remote.boards, local.boards, (a, b) => a.updatedAt > b.updatedAt),
+    items: merge('item', remote.items, local.items, () => false),
+  }
+}
+
 export class SupabaseRepository implements Repository {
   readonly local = new IndexedDbRepository()
   private flushing: Promise<void> | null = null
@@ -186,8 +208,15 @@ export class SupabaseRepository implements Repository {
       await this.flush()
       const [boards, items] = await Promise.all([this.fetchAll('boards'), this.fetchAll('items')])
       if (!boards.length) return null
-      const snap: Snapshot = { version: 1, boards: boards as Board[], items: items as Item[] }
-      await this.local.replaceRows(snap)
+      const remote: Snapshot = { version: 1, boards: boards as Board[], items: items as Item[] }
+      // Changes made on this device while the rows were on their way (a cover picked while the window
+      // was away, say) are still queued: keep them instead of writing the server's older copy over them.
+      const snap = await this.serial(async () => {
+        const pending = new Set((await this.local.getMeta<Key[]>(OUTBOX)) ?? [])
+        const merged = keepPending(remote, await this.local.readSnapshot(), pending)
+        await this.local.replaceRows(merged)
+        return merged
+      })
       this.fresh = true
       return snap
     } catch {

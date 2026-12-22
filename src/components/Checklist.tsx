@@ -88,7 +88,7 @@ export function CheckRow({ task, onToggle, onDue, handle, rowRef, style, classNa
           <Check className={`size-3 transition-transform duration-200 ${task.done ? 'scale-100' : 'scale-0'}`} strokeWidth={3.2} />
         </span>
         <span
-          className={`min-w-0 flex-1 text-[13.5px] leading-[1.55] transition-colors ${task.done ? 'text-mute line-through decoration-mute/50' : 'text-ink'}`}
+          className={`min-w-0 flex-1 text-[13.5px] leading-[1.55] [overflow-wrap:anywhere] transition-colors ${task.done ? 'text-mute line-through decoration-mute/50' : 'text-ink'}`}
         >
           {task.title}
         </span>
