@@ -68,7 +68,7 @@ function Editor({ item, boards }: { item: Item; boards: Board[] }) {
         className="w-full rounded-lg bg-transparent px-1 text-[19px] font-semibold leading-snug text-ink outline-none hover:bg-surface/60 focus:bg-surface focus:shadow-[0_0_0_3px_var(--day-ring)]"
       />
 
-      {item.kind === 'note' && (
+      {item.kind !== 'task' && (
         <textarea
           key={item.id + 'body'}
           defaultValue={item.body ?? ''}
@@ -76,9 +76,9 @@ function Editor({ item, boards }: { item: Item; boards: Board[] }) {
             const b = e.target.value.trim()
             if (b !== (item.body ?? '')) updateItem(item.id, { body: b || undefined })
           }}
-          rows={7}
-          aria-label="เนื้อหา"
-          placeholder="เนื้อหา"
+          rows={item.kind === 'note' ? 7 : 3}
+          aria-label={item.kind === 'note' ? 'เนื้อหา' : 'รายละเอียด'}
+          placeholder={item.kind === 'note' ? 'เนื้อหา' : 'รายละเอียด'}
           className="w-full resize-y rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[14px] leading-relaxed text-ink outline-none focus:border-accent/40 focus:shadow-[0_0_0_4px_var(--day-ring)]"
         />
       )}

@@ -117,6 +117,9 @@ export function ItemCard({ item, boardTitle, index = 0, onOpen, onTag, selecting
                   <p className="mt-1.5 line-clamp-6 whitespace-pre-line text-[13px] leading-relaxed text-ink-2">{item.body}</p>
                 )}
                 {host && <p className="mt-0.5 truncate text-[12px] text-mute">{item.preview?.site ?? host}</p>}
+                {item.kind !== 'note' && item.body && (
+                  <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-[13px] leading-relaxed text-ink-2">{item.body}</p>
+                )}
                 {item.preview?.description && (
                   <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-relaxed text-ink-2">{item.preview.description}</p>
                 )}
